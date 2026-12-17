@@ -1341,7 +1341,7 @@ function toComma(text){
     const p=t.split('|').map(x=>x.trim());if(p.some(x=>x.includes(',')))return l;return joinEntry(p[0]||p[1]||'',p[0]?p[1]||'':'',p.slice(2).join(' ').trim())}).join('\n');
 }
 if(!IS_REGIA&&!store.commaV1){store.themes.forEach(t=>t.text=toComma(store.uniV1?t.text:addSampleUnis(t.text)));store.uniV1=true;store.commaV1=true;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
-function save(){if(IS_REGIA)return;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}broadcast()}
+function save(){if(IS_REGIA)return;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}broadcast();if(typeof roomSync==='function')roomSync()}
 const themeById=id=>store.themes.find(t=>t.id===id)||store.themes[0];
 function fitIds(ids,n){
   const out=(ids||[]).slice(0,n).map(id=>store.themes.some(t=>t.id===id)?id:store.themes[0].id);
@@ -2955,6 +2955,134 @@ function run(name,...args){
 /* ================= collegamento tra le due finestre ================= */
 let regiaWin=null,lastBeat=0,lastPong=0,remote={histLen:0,busy:false,audioOk:true,got:false};
 const regiaLinked=()=>!!regiaWin&&!regiaWin.closed&&Date.now()-lastBeat<4500;
+/* ===================== STANZA ONLINE: i giocatori scelgono dal telefono (gioca.html) =====================
+   La finestra di gioco apre una stanza PeerJS "topthink-<codice>". Ogni telefono si presenta con un token
+   salvato sul telefono, prende il posto di un giocatore e manda azioni; qui si controllano con le regole del gioco.
+   Al telefono arriva solo una vista personale: niente ordine della classifica, bombe nascoste o previsioni altrui. */
+const ROOM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_PREFIX='topthink-';
+const ROOM={open:false,code:'',locked:false,peer:null,peers:new Map(),seats:{},status:'',err:''};
+const roomGenCode=()=>Array.from({length:6},()=>ROOM_ABC[Math.floor(Math.random()*ROOM_ABC.length)]).join('');
+function roomSaveCfg(){const S=store.settings;S.roomOn=ROOM.open;S.roomCode=ROOM.code;S.roomLocked=ROOM.locked;S.roomSeats=ROOM.seats;save()}
+function roomLib(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  return new Promise((ok,ko)=>{
+    const srcs=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+    const tryN=i=>{if(i>=srcs.length)return ko(new Error('Non riesco a caricare PeerJS: serve internet.'));
+      const sc=document.createElement('script');sc.src=srcs[i];sc.onload=()=>window.Peer?ok(window.Peer):tryN(i+1);sc.onerror=()=>{sc.remove();tryN(i+1)};document.head.appendChild(sc)};
+    tryN(0);
+  });
+}
+async function roomOpen(code){
+  if(IS_REGIA)return;
+  if(ROOM.peer){try{ROOM.peer.destroy()}catch(e){}ROOM.peer=null}
+  ROOM.code=code||ROOM.code||store.settings.roomCode||roomGenCode();ROOM.open=true;ROOM.err='';ROOM.status='Apro la stanza…';
+  ROOM.locked=!!store.settings.roomLocked;ROOM.seats=Object.assign({},store.settings.roomSeats||{});
+  roomSaveCfg();refreshRegia();
+  let P;try{P=await roomLib()}catch(e){ROOM.err=e.message;ROOM.status='';refreshRegia();return}
+  const peer=new P(ROOM_PREFIX+ROOM.code);ROOM.peer=peer;
+  peer.on('open',()=>{if(ROOM.peer!==peer)return;ROOM.status='Stanza aperta';ROOM.err='';refreshRegia();broadcast()});
+  peer.on('connection',c=>roomAttach(c));
+  peer.on('error',e=>{if(ROOM.peer!==peer)return;
+    ROOM.err=e&&e.type==='unavailable-id'?'Questo codice è già in uso (forse la stanza è aperta in un\'altra finestra). Chiudila o usa "Nuovo codice".':'Problema di collegamento: '+((e&&(e.type||e.message))||'sconosciuto');refreshRegia()});
+  peer.on('disconnected',()=>{if(ROOM.peer===peer&&ROOM.open)try{peer.reconnect()}catch(e){}});
+}
+function roomClose(){
+  ROOM.peers.forEach(x=>{try{x.conn.send({t:'denied',why:'chiusa',msg:'La stanza è stata chiusa.'});x.conn.close()}catch(e){}});
+  ROOM.peers.clear();if(ROOM.peer){try{ROOM.peer.destroy()}catch(e){}ROOM.peer=null}
+  ROOM.open=false;ROOM.status='';ROOM.err='';roomSaveCfg();refreshRegia();
+}
+function roomNewCode(){
+  ROOM.peers.forEach(x=>{try{x.conn.send({t:'denied',why:'codice',msg:'La stanza ha cambiato codice: chiedi quello nuovo.'});x.conn.close()}catch(e){}});
+  ROOM.peers.clear();ROOM.seats={};store.settings.roomSeats={};roomOpen(roomGenCode());
+}
+function roomLock(v){ROOM.locked=!!v;roomSaveCfg();refreshRegia()}
+function roomFree(pi){
+  Object.keys(ROOM.seats).forEach(tk=>{if(ROOM.seats[tk]===pi)delete ROOM.seats[tk]});
+  ROOM.peers.forEach(x=>{if(x.pi===pi){x.pi=null;try{x.conn.send({t:'freed',msg:'Il tuo posto è stato liberato dalla regia.'})}catch(e){}roomWelcome(x)}});
+  roomSaveCfg();refreshRegia();
+}
+function roomAttach(conn){
+  const id=conn.peer+'#'+Math.random().toString(36).slice(2,7),x={id,conn,token:null,pi:null};
+  ROOM.peers.set(id,x);
+  conn.on('data',m=>{try{roomHandle(id,m)}catch(e){console.warn(e)}});
+  conn.on('close',()=>{ROOM.peers.delete(id);refreshRegia()});
+  conn.on('error',()=>{});
+}
+const roomPlayers=()=>{const g=G();return (g?g.players.map(p=>({name:p.name,color:p.color})):store.setup.players.map((n,i)=>({name:String(n||'').trim()||`Giocatore ${i+1}`,color:playerColor(String(n).trim(),i)})))};
+const seatOnline=pi=>[...ROOM.peers.values()].some(x=>x.pi===pi&&x.conn.open!==false);
+function roomWelcome(x){
+  x.conn.send({t:'welcome',you:x.pi,locked:ROOM.locked,players:roomPlayers().map((p,i)=>({name:p.name,color:p.color,taken:seatOnline(i)&&x.pi!==i}))});
+  if(x.pi!=null)x.conn.send({t:'view',v:phoneView(x.pi)});
+}
+function roomDeny(x,why,msg,close){try{x.conn.send({t:'denied',why,msg})}catch(e){}if(close)try{x.conn.close()}catch(e){}}
+function roomHandle(id,m){
+  const x=ROOM.peers.get(id);if(!x||!m||typeof m!=='object')return;
+  if(m.t==='hello'){
+    x.token=String(m.token||'').slice(0,64);
+    const seat=ROOM.seats[x.token];
+    if(seat!=null&&seat<roomPlayers().length){
+      ROOM.peers.forEach((y,k)=>{if(k!==id&&y.token===x.token){try{y.conn.close()}catch(e){}ROOM.peers.delete(k)}});
+      x.pi=seat;roomWelcome(x);refreshRegia();return}
+    if(ROOM.locked)return roomDeny(x,'chiusa','La stanza è chiusa: chiedi alla regia di riaprire gli ingressi.',true);
+    roomWelcome(x);return;
+  }
+  if(!x.token)return;
+  if(m.t==='claim'){
+    const pi=+m.pi,n=roomPlayers().length;if(!(pi>=0&&pi<n))return;
+    if(ROOM.locked&&ROOM.seats[x.token]==null)return roomDeny(x,'chiusa','La stanza è chiusa.',true);
+    const holder=Object.keys(ROOM.seats).find(tk=>ROOM.seats[tk]===pi&&tk!==x.token);
+    if(holder&&[...ROOM.peers.values()].some(y=>y.token===holder))return roomDeny(x,'occupato',`${roomPlayers()[pi].name} è già collegato da un altro telefono. Se sei tu, chiedi alla regia di liberare il posto.`);
+    if(holder)delete ROOM.seats[holder];
+    Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});
+    ROOM.seats[x.token]=pi;x.pi=pi;roomSaveCfg();roomWelcome(x);refreshRegia();
+    toast(`📱 ${roomPlayers()[pi].name} si è collegato dal telefono.`);return;
+  }
+  if(m.t==='act'){
+    const g=G(),r=R(),pi=x.pi;if(pi==null||!g||!r)return;
+    const s=m.s==null?null:+m.s,ci=s!=null&&s>=0&&s<r.board.length?r.board[s]:null;
+    const before=JSON.stringify(r);
+    if(m.a==='pick'){
+      if(curPicker(g,r)!==pi)return roomDeny(x,'turno','Non è il tuo turno.');
+      if(ci==null)return;CMD.pick(ci);
+    }else if(m.a==='call'){CMD.setCall(pi,ci)}
+    else if(m.a==='guess'){CMD.setGuess(pi,ci,+m.pos||0)}
+    else if(m.a==='shield'){if(r.mode!=='bomb'||curPicker(g,r)!==pi)return roomDeny(x,'turno','Lo scudo si usa nel tuo turno.');CMD.shield()}
+    if(JSON.stringify(R())===before&&m.a!=='guess')roomDeny(x,'no','Non si può fare adesso.');
+    refreshRegia();roomSyncNow();
+  }
+}
+/* vista personale per il telefono del giocatore pi */
+function phoneView(pi){
+  const g=G(),r=R(),ps=roomPlayers();
+  if(!g||!r)return {phase:'idle',me:pi,players:ps.map(p=>({name:p.name,color:p.color,score:0}))};
+  const {tot}=standings(),turn=curPicker(g,r),slot=ci=>r.board.indexOf(ci),bomb=r.mode==='bomb';
+  const pend=r.pending?r.pending.ci:null;
+  const board=r.board.map((ci,s)=>{const q=r.picks.find(p=>p.ci===ci);
+    const state=q?(bomb?(r.bomb[ci]?'boom':'found'):'taken'):ci===pend?'wait':'free';
+    return {s,name:r.chars[ci],state,by:q?q.pi:ci===pend?r.pending.pi:null}});
+  const mine=r.picks.filter(q=>q.pi===pi).map(q=>slot(q.ci));
+  const L=r.chars.length,done=!bomb&&r.picks.length>=r.schedule.length;
+  const myG=(r.guesses||[])[pi],gLocked=myG&&myG.ci>=L-r.revealed;
+  const v={mode:bomb?'bomb':'classic',phase:g.phase,intro:!!g.intro,round:g.cur+1,of:g.numRounds,title:r.title,n:L,reverse:!!r.reverse,
+    turn,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
+    rules:{callLast:!bomb&&!!g.callLast,guessPos:!bomb&&!!g.guessPos},
+    call:(r.calls||[])[pi]!=null?slot(r.calls[pi]):null,
+    guess:myG?{s:slot(myG.ci),pos:myG.pos,locked:!!gLocked}:null,
+    canCall:!bomb&&!!g.callLast&&g.phase==='draft'&&mine.length>0,
+    canGuess:!bomb&&!!g.guessPos&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
+  if(bomb)v.shield={can:turn===pi&&shieldOk(g,r,pi),on:r.shield===pi,used:!!(g.shieldUsed||[])[pi]};
+  return v;
+}
+let roomSyncT=null;
+function roomSyncNow(){
+  if(roomSyncT){clearTimeout(roomSyncT);roomSyncT=null}
+  if(!ROOM.open)return;
+  ROOM.peers.forEach(x=>{if(x.pi!=null)try{x.conn.send({t:'view',v:phoneView(x.pi)})}catch(e){}});
+}
+function roomSync(){if(IS_REGIA||!ROOM.open||roomSyncT)return;roomSyncT=setTimeout(roomSyncNow,150)}
+Object.assign(CMD,{roomOpen:()=>roomOpen(),roomClose:()=>roomClose(),roomNewCode:()=>roomNewCode(),roomLock:v=>roomLock(v),roomFree:pi=>roomFree(+pi)});
+if(!IS_REGIA&&store.settings.roomOn&&store.settings.roomCode)setTimeout(()=>roomOpen(store.settings.roomCode),300);
+
 function broadcast(){
   if(IS_REGIA||!regiaWin)return;
   try{regiaWin.postMessage({app:APP,tt:'state',store,histLen:hist.length,busy,audioOk:audioOk()},'*')}catch(e){regiaWin=null}
