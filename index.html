@@ -806,7 +806,8 @@ h4.foldh{opacity:.85}
 .libc.use{border-color:rgba(255,210,77,.55)}
 .libc>.lbody{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:0 0 10px;min-width:0}
 .libc>.lbody:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.libc .lart{flex:none;height:70px;display:grid;place-items:center;font-size:38px;background:linear-gradient(160deg,var(--lc,#1d3a8a),#0b1740)}
+.libc .lart{position:relative;overflow:hidden;flex:none;height:70px;display:grid;place-items:center;font-size:38px;background:linear-gradient(160deg,var(--lc,#1d3a8a),#0b1740)}
+.libc .lart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .libc b{padding:0 10px;font:800 15px/1.2 var(--f-ui);color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .libc small{padding:0 10px;font:600 12.5px/1.2 var(--f-ui);color:var(--muted)}
 .libc .rtag{align-self:flex-start;margin:0 10px}
@@ -1151,7 +1152,7 @@ html.mode-bomb #browse{background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba
 .br-names{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
 .br-names span{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font:700 20px/1 var(--f-ui)}
 .br-err{margin:0;font:700 20px/1.3 var(--f-ui);color:#ff8a7a}
-.br-acts{display:flex;gap:12px;justify-content:flex-end}
+.br-acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
 .br-b{font:italic 900 23px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:15px 20px 13px;cursor:pointer;white-space:nowrap}
 .br-b.sm{font-size:20px;padding:11px 16px 10px}
 .br-b.pri{background:var(--c1);color:#08102a;border-color:var(--c1)}
@@ -3084,6 +3085,8 @@ const CMD={
     if(setGameThemes(ids)){store.setup.themeIds=G().themeIds.slice();save();toast(`🎲 Liste estratte a caso per ${ed.length} ${ed.length===1?'round':'round'}.`)}
   },
   themeDup:(src,id)=>{const o=themeById(src);store.themes.push({id,title:o.title+' (copia)',text:o.text,color:o.color||''});save()},
+  themeCover:(id,url,off)=>{const t=store.themes.find(x=>x.id===id);if(!t)return;
+    t.cover=typeof url==='string'&&/^https:\/\//.test(url)?url.slice(0,500):'';t.coverOff=!!off&&!t.cover;save();render()},
   themeColor:(id,c)=>{const t=store.themes.find(x=>x.id===id);if(t){t.color=c;save();render()}},
   setShowName:v=>{store.settings.showName=v;save();render()},
   setLogo:u=>{store.settings.logo=u||'';save();render()},
@@ -5152,7 +5155,8 @@ function activeHTML(){
   const cards=list.map(t=>{
     const cat=isCatTheme(t),ask=confirmRm.id===t.id&&confirmRm.until>Date.now(),u=used(t.id);
     const tag=u.length?`<span class="rtag${u[0]===g.cur?' now':''}" title="Usata in questa partita">${u[0]===g.cur&&roundEditable(g.cur)?'Prossima':u[0]===g.cur?'In gioco':'Round '+u.map(i=>i+1).join(', ')}</span>`:'';
-    const art=cat?((BART[brArtKey(t.src)]||['🌐'])[0]):'✏️',col=(THEME_COLORS.find(c=>c[0]===t.color)||[])[2];
+    if(!cat)coverEnsure(t);const cu=themeCoverUrl(t);
+    const art=(cat?((BART[brArtKey(t.src)]||['🌐'])[0]):'✏️')+(cu?`<img src="${esc(cu)}" alt="" loading="lazy" onerror="this.remove()">`:''),col=(THEME_COLORS.find(c=>c[0]===t.color)||[])[2];
     return `<div class="libc${u.length?' use':''}${t.pin?' pin':''}" draggable="true" data-tid="${t.id}"><button type="button" class="lpin" data-tpin="${t.id}" aria-pressed="${!!t.pin}" title="${t.pin?'Togli dalle preferite':'Fissa in alto tra le preferite'}" aria-label="${t.pin?'Togli dalle preferite':'Fissa tra le preferite'}: ${esc(t.title)}">${t.pin?'★':'☆'}</button><button type="button" class="lbody" ${cat?`data-csel="${esc(t.src)}"`:`data-csel-theme="${t.id}"`} title="Apri e modifica"><span class="lart" style="${col!=null&&t.color?`--lc:hsl(${col} 62% 34%)`:''}" aria-hidden="true">${art}</span><b>${esc(t.title)}</b><small>${cat?'🌐 online':'✏️ a mano'} · ${countChars(t.text)} nomi</small>${tag}</button>
       <button type="button" class="lx${ask?' ask':''}" data-trm="${t.id}" ${store.themes.length<2?'disabled':''} title="Elimina dalle tue liste" aria-label="Elimina: ${esc(t.title)}">${ask?'Elimina?':'✕'}</button></div>`}).join('');
   const add=q?'':`<button type="button" class="libc add" data-act="tnew"><i aria-hidden="true">＋</i>Scrivi una lista</button>`;
@@ -5729,6 +5733,40 @@ const brColStyle=g=>{const [c1,c2]=BR_COL[g]||BR_COL.mine;return `--c1:${c1};--c
 var browseOn=false,brGen=false;
 var BR={tab:'all',q:'',sel:null,lim:'',count:16,mode:'top',opts:null,sq:'',sres:[],sbusy:false,top:null,media:null,busy:false,status:'',err:false,res:null,title:''};
 /* una lista salvata → la voce del catalogo da cui prende immagine e colore */
+/* ---- copertina delle liste scritte a mano: miniatura di Wikipedia cercata dall'universo, dai primi nomi o dal titolo ---- */
+const COVER={};
+function coverTries(t){
+  const ents=parseEntries(t.text||''),seen=new Set(),out=[];
+  const add=x=>{x=String(x||'').trim();const k=normT(x);if(x&&k&&!seen.has(k)){seen.add(k);out.push(x)}};
+  ents.map(e=>e.uni).filter(Boolean).slice(0,3).forEach(add);ents.slice(0,6).forEach(e=>add(e.full));add(t.title);
+  return out.slice(0,10);
+}
+async function coverFind(t){
+  const tries=coverTries(t),items=tries.map((q,k)=>({key:'c'+k,tries:[q]}));
+  const res=new Map();
+  for(const lang of ['en','it']){const left=items.filter(it=>!res.has(it.key));if(!left.length)break;
+    try{const m=await wikiThumbs(lang,left);m.forEach((u,k)=>{if(!res.has(k))res.set(k,u)})}catch(e){}}
+  return [...new Set(items.map(it=>res.get(it.key)).filter(Boolean))];
+}
+function coverRepaint(id){
+  if(browseOn){brPaintGrid();if(BR.sel&&BR.sel.tid===id&&!BR.sel.edit)brPaintDet()}
+  if(regiaOpen||IS_REGIA){if(!drawerEditing())renderRegia()}
+}
+/* cerca la copertina una volta sola per lista (finché non la togli tu) */
+function coverEnsure(t){
+  if(!t||t.src||t.cover||t.coverOff||(COVER[t.id]&&COVER[t.id].tried))return;
+  const c=COVER[t.id]={tried:true,busy:true,cands:[]};
+  coverFind(t).then(l=>{c.cands=l;c.busy=false;const tt=themeById(t.id);
+    if(l.length&&tt&&!tt.cover&&!tt.coverOff){run('themeCover',t.id,l[0]);if(IS_REGIA){tt.cover=l[0]}}coverRepaint(t.id)});
+}
+async function coverNext(id){
+  const t=themeById(id);if(!t)return;let c=COVER[id];
+  if(!c||!c.cands.length){c=COVER[id]={tried:true,busy:true,cands:[]};coverRepaint(id);c.cands=await coverFind(t);c.busy=false}
+  if(!c.cands.length){toast('Non ho trovato immagini su Wikipedia per questa lista.',true);coverRepaint(id);return}
+  const i=c.cands.indexOf(t.cover),u=c.cands[(i+1)%c.cands.length];
+  run('themeCover',id,u);if(IS_REGIA){t.cover=u;t.coverOff=false}coverRepaint(id);
+}
+const themeCoverUrl=t=>t&&!t.src&&t.cover&&!t.coverOff?t.cover:'';
 function brArtKey(src){
   if(!src)return '';if(BART[src])return src;
   const p=src.split(':'),two=p.slice(0,2).join(':');if(BART[two])return two;
@@ -5749,8 +5787,8 @@ async function brLoadImgs(){
     if(browseOn)document.querySelectorAll('#browse img[data-art]').forEach(im=>{const u=brImgUrl(im.dataset.art);if(u&&!im.getAttribute('src'))im.src=u});
   }catch(e){brImgTried=false}
 }
-function brArtHTML(k,emo){
-  const u=brImgUrl(k),pk=!!(BART[k]&&/^pk:/.test(BART[k][1]));
+function brArtHTML(k,emo,url){
+  const u=url||brImgUrl(k),pk=!!(BART[k]&&/^pk:/.test(BART[k][1]));
   return `<div class="br-art${pk?' pk':''}"><span class="br-emo" aria-hidden="true">${emo}</span><img alt="" data-art="${esc(k)}" ${u?`src="${esc(u)}"`:''} hidden onload="this.hidden=false" onerror="this.hidden=true"><span class="br-badge" aria-hidden="true">${emo}</span></div>`;
 }
 function brInRounds(k){
@@ -5767,8 +5805,8 @@ function brMineHTML(q,only){
   if(only&&!ts.length)return '';
   const add=only?'':q&&!ts.length?`<div class="br-empty" style="grid-column:1/-1">Nessuna delle tue ${store.themes.length} liste contiene "${esc(BR.q)}". <button type="button" class="br-b" data-bact="clrq" style="margin-left:12px">Mostra tutte</button></div>`:`<button type="button" class="br-card br-add" data-bact="new"><span class="br-plus" aria-hidden="true">＋</span><b>Crea una lista</b><small class="note">scrivila a mano</small></button>`+(q&&ts.length?`<div class="br-empty" style="grid-column:1/-1;text-align:left;padding:6px 0">Filtro "${esc(BR.q)}": ${ts.length} di ${store.themes.length}. <button type="button" class="br-b" data-bact="clrq" style="margin-left:12px">Mostra tutte</button></div>`:'');
   return `<section class="br-sec" style="${brColStyle('mine')}"><h3><i>📁</i>Le tue liste<small>quelle generate e salvate, e quelle scritte a mano</small></h3><div class="br-grid">${add}${ts.map(t=>{
-    const ak=brArtKey(t.src),a=BART[ak]||['📝',''],i=live?g.themeIds.findIndex((id,j)=>id===t.id&&j>=g.cur):-1;
-    return `<button type="button" class="br-card" data-bt="${t.id}" style="${brColStyle(ak?brGroupOf(ak):'mine')}">${brArtHTML(ak,a[0])}<div class="br-lab"><b>${esc(t.title)}</b><small>${countChars(t.text)} nomi${t.src?'':' · scritta a mano'}</small></div>${i>=0?`<span class="br-pill">${i===g.cur?(roundEditable(i)?'Prossima':'In gioco'):`Round ${i+1}`}</span>`:''}</button>`}).join('')}</div></section>`;
+    const ak=brArtKey(t.src),a=BART[ak]||['📝',''],i=live?g.themeIds.findIndex((id,j)=>id===t.id&&j>=g.cur):-1;coverEnsure(t);
+    return `<button type="button" class="br-card" data-bt="${t.id}" style="${brColStyle(ak?brGroupOf(ak):'mine')}">${brArtHTML(ak,a[0],themeCoverUrl(t))}<div class="br-lab"><b>${esc(t.title)}</b><small>${countChars(t.text)} nomi${t.src?'':' · scritta a mano'}</small></div>${i>=0?`<span class="br-pill">${i===g.cur?(roundEditable(i)?'Prossima':'In gioco'):`Round ${i+1}`}</span>`:''}</button>`}).join('')}</div></section>`;
 }
 function brGridHTML(){
   const q=normT(BR.q),hit=(...x)=>!q||x.some(v=>normT(v).includes(q));
@@ -5858,10 +5896,11 @@ function brDetHTML(){
       ${canGen?`<button type="button" class="br-b ${BR.res?'':'pri'}" data-bact="gen" ${BR.busy?'disabled':''}>${BR.res?'🔄 Rigenera':'✨ Genera la lista'}</button>`:''}
       ${BR.res&&!BR.res.fromTheme&&!BR.busy?`<button type="button" class="br-b" data-bact="save">💾 Salva per dopo</button>`:''}
       ${t&&!t.src&&!BR.busy?`<button type="button" class="br-b" data-bact="eopen">✏️ Modifica</button>`:''}
+      ${t&&!t.src&&!BR.busy?(COVER[t.id]&&COVER[t.id].busy?`<button type="button" class="br-b sm" disabled>🖼 Cerco…</button>`:t.cover&&!t.coverOff?`<button type="button" class="br-b sm" data-bact="cnext" title="Prende un'altra immagine da Wikipedia">🖼 Cambia immagine</button><button type="button" class="br-b sm" data-bact="coff" title="Togli l'immagine (resta l'icona)">🚫 Togli</button>`:`<button type="button" class="br-b sm" data-bact="cnext">🖼 Metti un'immagine</button>`):''}
       ${BR.res&&!BR.busy?`<button type="button" class="br-b go" data-bact="play" ${pl==='Round finiti'?'disabled':''}>${pl}</button>`:''}</div>`;
   return `<div class="br-panel" style="${brColStyle(grp)}" role="dialog" aria-modal="true" aria-label="${esc(label)}">
     <button type="button" class="br-x" data-bact="back" aria-label="Torna alle liste" title="Torna alle liste (Esc)">✕</button>
-    <div class="br-pside">${brArtHTML(k,a[0])}<div class="br-pg">${esc(grp==='mine'?'Le tue liste':grp)}${sub?` · ${esc(sub)}`:''}</div></div>
+    <div class="br-pside">${brArtHTML(k,a[0],themeCoverUrl(t))}<div class="br-pg">${esc(grp==='mine'?'Le tue liste':grp)}${sub?` · ${esc(sub)}`:''}</div></div>
     <div class="br-pmain"><h2>${esc(label)}</h2>${opts}${err}<div class="br-pbody">${body}</div>${btns}</div></div>`;
 }
 /* ---- crea o modifica una lista scritta a mano ---- */
@@ -6040,6 +6079,8 @@ function brEsc(){if(BR.sel){if(!BR.busy){BR.sel=null;BR.res=null;brPaintDet()}}e
     else if(a==='play')brPlay();
     else if(a==='new')brEditOpen(null);
     else if(a==='eopen'&&BR.sel&&BR.sel.tid)brEditOpen(BR.sel.tid);
+    else if(a==='cnext'&&BR.sel&&BR.sel.tid)coverNext(BR.sel.tid);
+    else if(a==='coff'&&BR.sel&&BR.sel.tid){const id=BR.sel.tid,t=themeById(id);run('themeCover',id,'',true);if(IS_REGIA&&t){t.cover='';t.coverOff=true}coverRepaint(id)}
     else if(a==='esave'){const id=brEditSave();if(id){toast(`"${themeById(id).title}" salvata tra le tue liste.`,true);BR.sel={tid:id};BR.res={fromTheme:true,id,title:themeById(id).title,names:parseEntries(themeById(id).text).map(e=>e.full),bombs:themeById(id).bombs||null};brPaintDet();brPaintGrid()}}
     else if(a==='eplay'){const id=brEditSave();if(id)brPlay(id)}
     else if(a==='edel'){if(!BR.edelConfirm){BR.edelConfirm=true;brPaintDet();return}const id=BR.sel.tid;BR.sel=null;BR.edelConfirm=false;run('themeDel',id);brPaintDet();brPaintGrid()}
