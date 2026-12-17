@@ -17,10 +17,12 @@ with sync_playwright() as p:
         if scen=='sfoglia':pg.evaluate("showBrowse(true)")
         if scen=='regia':pg.evaluate("openRegia()")
         pg.wait_for_timeout(300)
-        for k in range(2):
+        for k in range(5):
             pg.set_viewport_size(L);pg.wait_for_timeout(400);pg.set_viewport_size(P);pg.wait_for_timeout(900)
         v=pg.evaluate("[innerWidth,visualViewport.scale,document.documentElement.scrollWidth]")
-        ok(v[0]==390 and abs(v[1]-1)<0.01 and v[2]<=390,f'{scen}: dopo due rotazioni la pagina è ancora larga 390 e senza zoom {v}')
+        ok(v[0]==390 and abs(v[1]-1)<0.01 and v[2]<=390,f'{scen}: dopo 5 rotazioni la pagina è ancora larga 390 e senza zoom {v}')
+        bd=pg.evaluate("(()=>{const b=document.body.getBoundingClientRect(),h=document.documentElement;document.body.scrollLeft=300;return [Math.round(b.width),Math.round(b.height),h.scrollWidth,h.scrollHeight,document.body.scrollLeft]})()")
+        ok(bd==[390,844,390,844,0],f'{scen}: sfondo grande quanto lo schermo e niente da scorrere {bd}')
         if scen in('iniziale','partita'):
             r=pg.evaluate("(()=>{const s=document.getElementById('stage').getBoundingClientRect();return [Math.round(s.left),Math.round(s.width)]})()")
             ok(r==[0,390],f'{scen}: il gioco occupa tutta la larghezza {r}')
