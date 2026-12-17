@@ -1465,15 +1465,31 @@ function parseEntries(t){t=deU(t||'');
 const countChars=t=>parseEntries(t).length;
 
 /* ================= dati ================= */
+/* liste di base aggiunte per la serata da 6 round (id fissi: si aggiungono una volta sola anche a chi ha già il gioco) */
+const SEED6=[
+  {id:'seed-op-taglie',title:'Taglie più alte di One Piece',uni:'One Piece',rows:[
+    ['Nico Robin','Robin','930 milioni di Berry'],['Charlotte Snack','Snack','600 milioni di Berry'],['Portgas D. Ace','Ace','550 milioni di Berry'],["Who's-Who","Who's-Who",'542 milioni di Berry'],
+    ['Edward Weevil','Weevil','480 milioni di Berry'],['Belo Betty','Betty','457 milioni di Berry'],['Tamago','','429 milioni di Berry'],['Ulti','','400 milioni di Berry'],
+    ['Franky','','394 milioni di Berry'],['Nami','','366 milioni di Berry'],['Donquixote Doflamingo','Doflamingo','340 milioni di Berry'],['Basil Hawkins','Hawkins','320 milioni di Berry'],
+    ['Bartholomew Kuma','Kuma','296 milioni di Berry'],['Bartolomeo','','200 milioni di Berry'],['Jewelry Bonney','Bonney','140 milioni di Berry'],['Urouge','','108 milioni di Berry']]},
+  {id:'seed-poke-giappone',title:'Pokémon più amati in Giappone',uni:'Pokémon',rows:['Dedenne','Cinccino','Sableye','Snivy','Magnemite','Swadloon','Pikachu','Buzzwole','Oshawott','Flygon','Empoleon','Luxray','Greninja','Charizard','Eevee','Gardevoir']},
+  {id:'seed-giochi-carte',title:'Migliori giochi di carte di sempre',uni:'',rows:['Uno','Exploding Kittens','Cards Against Humanity','Blackjack','Hearts',['Magic: The Gathering','Magic'],'Yu-Gi-Oh!',['Pokémon GCC','Pokémon'],'Memory','Munchkin',['Lupus in Tabula','Lupus'],'Unstable Unicorns','Bang!','Taboo','Strip Poker','Hearthstone']},
+  {id:'seed-twitch',title:'Ragazze più belle su Twitch',uni:'Twitch',rows:['Lydia Violet','Valkyrae','Hyoon','Cinna','Emiru','Pokimane','Andrea Botez','QuarterJade','Alexandra Botez','JadeyAnh','iGumdrop','Mira','Sweet Anita','Alinity','Amouranth','angelskimi']},
+  {id:'seed-poke-kaizo',title:'Pokémon con più apparizioni ai Superquattro nella Kaizo',uni:'Pokémon',rows:['Blaziken','Crobat','Charizard','Ampharos','Skarmory','Tentacruel','Gengar','Houndoom','Gyarados','Sceptile','Steelix','Cradily','Electabuzz','Alakazam','Kangaskhan','Dusclops']},
+  {id:'seed-giochi-tavola',title:'Migliori giochi da tavola',uni:'',rows:['Catan','Ticket to Ride','Pandemic','Scacchi','Scarabeo','Risiko','Carcassonne','Monopoli','Nome in codice',['Betrayal at House on the Hill','Betrayal'],'Stratego','Dixit','Cluedo','Gloomhaven','Secret Hitler','Trivial Pursuit']}
+].map(x=>{const vals={};const text=x.rows.map(r=>{const [full,short,val]=Array.isArray(r)?r:[r,'',''];if(val)vals[full]=val;return joinEntry(full,short||'',x.uni)}).join('\n');
+  return Object.assign({id:x.id,title:x.title,text,color:'',src:'',note:''},Object.keys(vals).length?{vals}:{})});
+const SEED6_IDS=SEED6.map(t=>t.id);
 function defaultStore(){
   const themes=[
     {id:uid(),title:'Neutrale puro',text:['Kiyotaka Ayanokōji | Kiyotaka','Saiki Kusuo | Saiki','Squidward Tentacles | Squid','Frieren','Kozume Kenma | Kenma','Seishiro Nagi | Nagi','Near','L','Ruan Mei | Ruan','Homura Akemi | Akemi','Levi Ackerman | Levi','Elizabeth Harmon | Harmon','Killua Zoldyck | Killua','Shinji Ikari | Shinji','Sans','Ray'].join('\n')},
     {id:uid(),title:'Più intelligenti',text:['Rick Sanchez | Rick','Senku Ishigami | Senku','L','Lelouch vi Britannia | Lelouch','Light Yagami | Light','Johan Liebert | Johan','Sherlock Holmes | Sherlock','Tony Stark | Stark','Shikamaru Nara | Shikamaru','Kiyotaka Ayanokōji | Kiyotaka','Hannibal Lecter | Hannibal','Walter White | Walter','GLaDOS','Il Professore | Professore','Hermione Granger | Hermione','Edward Elric | Edward'].join('\n')},
     {id:uid(),title:'Più caotici',text:['Joker','Trevor Philips | Trevor','Junko Enoshima | Junko','Jinx','Deadpool','Hisoka','Kefka','Harley Quinn | Harley','Ryuk','Jack Sparrow | Sparrow','Denji','Monkey D. Luffy | Luffy','Bugs Bunny | Bugs','Gintoki Sakata | Gintoki','Naruto Uzumaki | Naruto','Gojo Satoru | Gojo'].join('\n')}
   ];
-  return {themes,
+  themes.unshift(...SEED6.map(t=>JSON.parse(JSON.stringify(t))));
+  return {themes,seed6:true,
     settings:{sound:true,volume:.7,camLabels:true,coords:false,chroma:false,sideBoxes:false,cams:true,intro:true,hoverShow:true,recap:true,charImgs:true,bombSus:true,bombTension:true,showName:'',logo:'',unisOff:[],timer:0,timerAct:'warn',theme:'auto',noSpoil:false},
-    setup:{players:['Giocatore 1','Giocatore 2','Giocatore 3','Giocatore 4'],host:'Presentatore',numRounds:3,jolly:false,swaps:false,perHead:4,reverse:[],themeIds:themes.map(t=>t.id),mode:'classic',bombOpts:24,bombN:4,bombHide:false},
+    setup:{players:['Giocatore 1','Giocatore 2','Giocatore 3','Giocatore 4'],host:'Presentatore',numRounds:SEED6.length,jolly:false,swaps:false,perHead:4,reverse:[],themeIds:SEED6_IDS.slice(),mode:'classic',bombOpts:24,bombN:4,bombHide:false},
     game:null};
 }
 function load(){
@@ -1485,6 +1501,8 @@ function load(){
     s.setup=Object.assign(d.setup,s.setup||{});
     if(!Array.isArray(s.profiles))s.profiles=[];if(!s.setup.pcol||typeof s.setup.pcol!=='object')s.setup.pcol={};
     s.themes.forEach(t=>{if(t.src==='ani:fav')t.src='ani:all'});
+    if(!s.seed6){const have=new Set(s.themes.map(t=>t.id));s.themes.unshift(...SEED6.filter(t=>!have.has(t.id)).map(t=>JSON.parse(JSON.stringify(t))));
+      s.setup.numRounds=SEED6.length;s.setup.themeIds=SEED6_IDS.slice();s.setup.reverse=[];s.seed6=true;s.seed6New=true}
     /* vecchie traduzioni sbagliate: si toglie il "(disambigua)" rimasto nei nomi */
     s.themes.forEach(t=>{if(t.text&&/\(disambigua\)/i.test(t.text))t.text=t.text.replace(/\s*\(disambigua\)/gi,'')});
     return s;
@@ -6135,7 +6153,11 @@ if(IS_REGIA){
   scale();
   if(store.game&&store.game.recap)store.game.recap=false;
   {const r0=store.game&&store.game.rounds&&store.game.rounds[store.game.cur];if(r0&&r0.pending)delete r0.pending}
-  if(!store.game||!store.game.rounds||!store.game.rounds.length)startGame();else render();
+  if(store.seed6New){delete store.seed6New;
+    /* una volta sola: se la partita salvata non è ancora iniziata (o è finita) riparte con le 6 liste nuove; se è a metà resta com'è */
+    const g0=store.game,r0=g0&&g0.rounds&&g0.rounds[0],fresh=!g0||g0.phase==='gameEnd'||(g0.cur===0&&r0&&!r0.picks.length&&!r0.revealed);
+    if(fresh)startGame();else{save();render();setTimeout(()=>toast('Nuove liste pronte: 6 round da "Taglie più alte di One Piece". Premi Nuova partita per giocarle.'),1500)}}
+  else if(!store.game||!store.game.rounds||!store.game.rounds.length)startGame();else render();
   applyPlateFont();
   showHome(true);
   bootDone=true;
