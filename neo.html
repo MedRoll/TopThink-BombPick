@@ -1163,6 +1163,81 @@ html.br-on #homebtn,html.br-on #browsebtn,html.br-on #gear{display:none}
 .hm-foot .hm-br{font:italic 900 24px/1 var(--f-display);text-transform:uppercase;color:#1a0d00;background:linear-gradient(180deg,#ffe58a,#ffb21a);border:0;padding:10px 16px 8px;margin:0 8px 0 0}
 @media (prefers-reduced-motion:reduce){.br-card,.br-panel{transition:none;animation:none}.br-card:hover{transform:none}}
 
+
+/* ---------- sfoglia liste su telefono e tablet (html.br-fluid) ---------- */
+html.br-fluid #browse{position:fixed;inset:0;width:100%;height:100%;height:100dvh;transform:none!important;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));z-index:300}
+html.br-fluid .br-head{flex-wrap:wrap;gap:8px}
+html.br-fluid .br-title{flex:1;min-width:0;overflow:hidden;font-size:24px;gap:8px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+@media (max-width:600px){html.br-fluid .br-hbtns{order:2;flex:1 1 100%}html.br-fluid .br-hbtns>*:not(.br-x){flex:1}html.br-fluid .br-title{order:1}}
+html.br-fluid .br-title span{font-size:22px}
+html.br-fluid #br-q{order:3;flex:1 1 100%;font-size:16px;padding:10px 12px;border-radius:10px}
+html.br-fluid .br-hbtns{gap:6px}
+html.br-fluid .br-rnd,html.br-fluid .br-new{font-size:14px;padding:9px 11px 8px;border-radius:10px;box-shadow:none}
+html.br-fluid .br-x{width:40px;height:40px;border-radius:10px;font-size:18px}
+html.br-fluid .br-tabs{flex-wrap:nowrap;overflow-x:auto;margin:10px calc(-1 * max(12px,env(safe-area-inset-right))) 8px calc(-1 * max(12px,env(safe-area-inset-left)));padding:0 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.br-fluid .br-tabs::-webkit-scrollbar{display:none}
+html.br-fluid .br-tabs button{flex:none;font-size:14px;padding:8px 12px 7px;border-width:1px}
+html.br-fluid .br-body{padding:2px 0 calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.br-fluid .br-sec{margin-bottom:18px}
+html.br-fluid .br-sec h3{flex-wrap:wrap;gap:4px 8px;font-size:19px;margin-bottom:8px}
+html.br-fluid .br-sec h3 small{font-size:12px;flex-basis:100%}
+html.br-fluid .br-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+html.br-fluid .br-card{border-radius:12px;border-width:1px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+html.br-fluid .br-card:hover,html.br-fluid .br-card:focus-visible{transform:none}
+html.br-fluid .br-art{height:92px}
+html.br-fluid .br-emo{font-size:46px}
+html.br-fluid .br-badge{width:30px;height:30px;font-size:18px;border-radius:8px;left:6px;top:6px}
+html.br-fluid .br-lab{padding:8px 10px 10px;gap:4px}
+html.br-fluid .br-lab b{font-size:15px}
+html.br-fluid .br-lab small{font-size:11px}
+html.br-fluid .br-pill{font-size:11px;padding:4px 7px 3px;right:6px;top:6px}
+html.br-fluid .br-card.br-add{min-height:150px}
+html.br-fluid .br-card.br-add .br-plus{font-size:50px}
+html.br-fluid .br-card.br-add b{font-size:15px}
+html.br-fluid .br-empty{font-size:16px;padding:30px 10px}
+html.br-fluid .br-foot{display:none}
+html.br-fluid .br-det{position:fixed;inset:0;background:rgba(2,6,20,.9)}
+html.br-fluid .br-panel{width:100%;height:100%;border-radius:0;border:0;flex-direction:column;overflow:hidden;animation:none;box-shadow:none}
+html.br-fluid .br-panel>.br-x{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+html.br-fluid .br-pside{width:auto;flex-direction:row;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 60px 8px max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.25)}
+html.br-fluid .br-pside .br-art{flex:none;width:52px;height:52px;border-radius:10px}
+html.br-fluid .br-pside .br-emo{font-size:30px}
+html.br-fluid .br-pg{padding:0;font-size:12px}
+html.br-fluid .br-pmain{flex:1;min-height:0;overflow-y:auto;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+html.br-fluid .br-pmain h2{font-size:24px;padding-right:0}
+html.br-fluid .br-opts{gap:10px}
+html.br-fluid .br-f{font-size:11px;gap:6px;min-width:0}
+html.br-fluid .br-opts .br-f{flex:1 1 140px}
+html.br-fluid .br-f>b{font-size:16px;padding:4px 0}
+html.br-fluid .br-f select,html.br-fluid .br-f input{font-size:16px;padding:9px 10px;max-width:100%;width:100%;box-sizing:border-box}
+html.br-fluid .br-seg{flex-wrap:wrap}
+html.br-fluid .br-seg button{flex:1;font-size:14px;padding:10px}
+html.br-fluid .br-srow{flex-wrap:wrap}
+html.br-fluid .br-srow input{width:auto;flex:1 1 180px;font-size:16px}
+html.br-fluid .br-chips{max-height:none}
+html.br-fluid .br-chips button{font-size:14px;padding:8px 11px}
+html.br-fluid .br-sel,html.br-fluid .br-hint{font-size:15px}
+html.br-fluid .br-load{font-size:17px;gap:14px;min-height:160px}
+html.br-fluid .br-spin{width:46px;height:46px;border-width:5px}
+html.br-fluid .br-rt{font-size:20px}
+html.br-fluid .br-rn{font-size:12px}
+html.br-fluid .br-names{overflow:visible;flex:none}
+html.br-fluid .br-names span{font-size:14px;padding:6px 9px}
+html.br-fluid .br-err{font-size:15px}
+html.br-fluid .br-pbody,html.br-fluid .br-res,html.br-fluid .br-ed{flex:none;min-height:auto}
+html.br-fluid .br-acts{flex-wrap:wrap;position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));margin:0 -14px calc(-14px - env(safe-area-inset-bottom));padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(4,8,24,.96) 30%)}
+html.br-fluid .br-b{font-size:16px;padding:12px 14px 10px;border-radius:12px;flex:1 1 auto;text-align:center}
+html.br-fluid .br-b.sm{font-size:14px;padding:10px 12px 9px}
+html.br-fluid .br-b.go{box-shadow:0 3px 0 #8a5a00}
+html.br-fluid .br-ed textarea{font-size:16px;flex:none;height:min(46vh,320px);min-height:160px}
+html.br-fluid .br-ed .two>div{flex:none}
+html.br-fluid .br-ed .two{flex-direction:column}
+html.br-fluid .br-cnt{font-size:13px}
+html.br-fluid.br-on #rotate{display:none}
+/* touch: niente mouse che li faccia comparire, quindi i pulsanti in alto restano visibili; niente "hover" appiccicoso */
+@media (pointer:coarse){#gear,#homebtn,#browsebtn{opacity:.75}#gear.show,#homebtn.show,#browsebtn.show{opacity:1}}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (hover:none){.br-card:hover{transform:none}.hovfx .plate.pickable:hover{transform:none;filter:none}}
 /* ---------- temi grafici scelti nelle opzioni (sopra a quelli della modalità) ---------- */
 html[data-tt="blu"]{--cyan:#4cc3ff;--cyan-dim:rgba(76,195,255,.35);--cyrgb:76,195,255;--cyrgb2:120,200,255;--ice:#e8f6ff;--muted:#9fb7e6;--navy-0:#030a22;--navy-1:#071a4a;--navy-2:#0c2a6e;--panel:#0a1d4f;--panel-2:#0f2c72;--tA:#14409e;--tB:#071a4a;--tsh:#031033;--barbg:#0a0f22;--bg1:#123c98;--bg2:#08205a;--bg3:#030a22}
 html[data-tt="rosso"]{--cyan:#ff7a3d;--cyan-dim:rgba(255,122,61,.38);--cyrgb:255,122,61;--cyrgb2:255,140,90;--ice:#fff0e4;--muted:#f0b9a2;--navy-0:#160402;--navy-1:#3a0b07;--navy-2:#5a140b;--panel:#2a0906;--panel-2:#4a120b;--tA:#8a2412;--tB:#3a0806;--tsh:#2a0402;--barbg:#260806;--bg1:#8a2410;--bg2:#3e0a05;--bg3:#120201}
@@ -1543,6 +1618,12 @@ html.mode-bomb .intro,html.mode-bomb .result{background:radial-gradient(ellipse 
 .addb{background:rgba(255,255,255,.035);border-color:var(--n-line2);border-radius:18px}
 .addb:hover{background:rgba(255,255,255,.07);border-color:var(--n-a)}
 .addb.pri{background:linear-gradient(140deg,rgba(var(--n-argb),.55),rgba(var(--n-brgb),.22));border-color:transparent}
+
+/* telefono: lo sfoglia liste adattivo vince sulle misure del PC */
+html.br-fluid .br-rnd,html.br-fluid .br-new{font-size:14px!important;padding:9px 12px 8px!important}
+html.br-fluid .br-title{font-size:24px}
+html.br-fluid #br-q{font-size:16px;padding:10px 14px}
+html.br-fluid .br-panel{border-radius:0!important}
 
 /* la schermata iniziale copre il palco: niente partita che si intravede dietro */
 #home{background:radial-gradient(ellipse 60% 55% at 50% 30%,rgba(var(--n-argb),.28),transparent 70%),linear-gradient(180deg,var(--n-deep),var(--n-ink) 75%)}
@@ -3531,11 +3612,16 @@ addEventListener('message',e=>{
 });
 
 /* ================= scala e input ================= */
+/* telefono o tablet (schermo touch non grande): lo sfoglia liste diventa una pagina adattiva, non il palco rimpicciolito.
+   Sul PC resta uguale, così in diretta si vede come prima. */
+const brFluid=()=>matchMedia('(pointer:coarse)').matches&&(innerWidth<1100||innerHeight<760);
 function scale(){
-  if(IS_REGIA){const b=document.getElementById('browse');if(b&&browseOn){const w=innerWidth,h=innerHeight,k=Math.min(w/W,h/H);b.style.transform=`translate(${(w-W*k)/2}px,${(h-H*k)/2}px) scale(${k})`}return}
+  const fl=brFluid();document.documentElement.classList.toggle('br-fluid',fl);
+  if(fl){const b=document.getElementById('browse');if(b)b.style.transform=''}
+  if(IS_REGIA){const b=document.getElementById('browse');if(b&&browseOn&&!fl){const w=innerWidth,h=innerHeight,k=Math.min(w/W,h/H);b.style.transform=`translate(${(w-W*k)/2}px,${(h-H*k)/2}px) scale(${k})`}return}
   const w=innerWidth,h=innerHeight,s=Math.min(w/W,h/H);
   stage.style.transform=`translate(${(w-W*s)/2}px,${(h-H*s)/2}px) scale(${s})`;
-  ['home','browse','gintro','shoff','tmr','roomqr'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.transform=stage.style.transform});
+  ['home','browse','gintro','shoff','tmr','roomqr'].forEach(id=>{if(fl&&id==='browse')return;const el=document.getElementById(id);if(el)el.style.transform=stage.style.transform});
 }
 addEventListener('resize',scale);
 
