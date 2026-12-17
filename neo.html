@@ -3469,7 +3469,13 @@ function roomStageQR(){
   const u=roomUrl(ROOM.code);
   el.innerHTML=`<div class="rq"><div class="q">${qrSvg(u)}</div><div><b>Entra dal telefono</b><div class="cd">${esc(ROOM.code)}</div><small>${esc(u)}</small></div></div>`;el.hidden=false;
 }
-let roomPeekUntil=0,roomPeekT=null,confirmRoomNew=0;
+let roomPeekUntil=0,roomPeekT=null,confirmRoomNew=0,roomCopied=0;
+/* copia negli appunti: prima l'API moderna, poi il vecchio metodo (serve anche aprendo il file dal computer) */
+function copyText(t){
+  const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>old());
+  return Promise.resolve(old());
+}
 function roomHTML(){
   const R0=roomInfo(),peek=roomPeekUntil>Date.now(),pls=roomPlayers();
   if(!R0.open)return `<div class="sec"><h4>📱 Telefoni</h4><p class="note">Apri la stanza e i giocatori scelgono dal proprio telefono, entrando con un codice. Il gioco funziona lo stesso anche senza.</p>
@@ -3478,6 +3484,7 @@ function roomHTML(){
   return `<div class="sec"><h4>📱 Telefoni <small class="note">${R0.err?'':esc(R0.status||'')}</small></h4>
     ${R0.err?`<p class="note room-err" role="alert">${esc(R0.err)}</p>`:''}
     ${R0.file?`<p class="note room-err">Per far entrare i telefoni apri il gioco dal sito GitHub, non dal file sul computer.</p>`:''}
+    <div class="btns roomcopy"><button type="button" class="btn pri" data-act="roomCopy">${roomCopied>Date.now()?'✓ Link copiato':'🔗 Copia link per gli amici'}</button><span class="note">Mandalo in privato: chi lo apre entra già con il codice, senza mostrarlo in live.</span></div>
     <div class="roombox"><button type="button" class="roomcode${peek?'':' blur'}" data-act="roomPeek" title="${peek?'Visibile per pochi secondi':'Tocca per vedere'}" aria-label="Codice stanza${peek?' '+R0.code:', nascosto: tocca per vedere'}">${esc(R0.code)}</button>
       <div class="roomqr${peek?'':' blur'}" data-act="roomPeek" role="button" tabindex="0" aria-label="QR della stanza">${qrSvg(u)}</div>
       <p class="note" style="flex:1;min-width:180px">${peek?`I giocatori aprono <b>${esc(u)}</b> o inquadrano il QR.`:'Codice e QR sono nascosti per non mostrarli in live: tocca per vederli 15 secondi.'}</p></div>
@@ -3899,6 +3906,8 @@ drawer.addEventListener('click',e=>{
   else if(a==='roomClose'){run('roomClose');setTimeout(renderRegia,250)}
   else if(a==='roomNewCode'){if(confirmRoomNew<Date.now()){confirmRoomNew=Date.now()+4000;renderRegia();return}confirmRoomNew=0;run('roomNewCode');setTimeout(renderRegia,250)}
   else if(a==='roomFree'){run('roomFree',+i);setTimeout(renderRegia,250)}
+  else if(a==='roomCopy'){const R0=roomInfo();if(!R0.open||!R0.code)return;const u=roomUrl(R0.code);
+    copyText(u).then(ok=>{if(ok){roomCopied=Date.now()+2500;toast('🔗 Link copiato: mandalo agli amici in privato.',true);setTimeout(renderRegia,2600)}else{roomPeekUntil=Date.now()+15000;toast('Non riesco a copiare: il link è qui sotto, copialo a mano.',true)}renderRegia()})}
   else if(a==='roomPeek'){roomPeekUntil=roomPeekUntil>Date.now()?0:Date.now()+15000;clearTimeout(roomPeekT);if(roomPeekUntil)roomPeekT=setTimeout(()=>{roomPeekUntil=0;renderRegia()},15000);renderRegia()}
   else if(a==='catc'){const d=e.target.closest('details');catOpen=!(d&&d.open)}
   else if(a==='mode'){
