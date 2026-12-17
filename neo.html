@@ -481,6 +481,22 @@ h4.foldh{opacity:.85}
 .spot-bonus div.ko{opacity:.85}
 @keyframes sbIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
 .team .ln .t .cl{font-size:.62em;margin-left:8px;padding:.08em .5em;border-radius:999px;background:#fff;color:#1a0d00;font-weight:800;box-shadow:0 0 0 2px var(--pc);vertical-align:.15em;white-space:nowrap}
+.plate .gbtn{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:2px solid color-mix(in srgb,var(--pc) 70%,#fff);background:rgba(10,6,30,.75);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:3;opacity:.75;transition:opacity .15s,transform .15s}
+.plate .gbtn:hover,.plate .gbtn:focus-visible{opacity:1;transform:translateY(-50%) scale(1.1);outline:none;box-shadow:0 0 0 3px #fff}
+.plate .gbtn.on{opacity:1;background:var(--pc);box-shadow:0 0 14px var(--pc)}
+.team .ln .t .gs{font-size:.62em;margin-left:6px;padding:.08em .4em;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:0 0 0 2px var(--pc);vertical-align:.15em}
+.gpick{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,2,16,.72);backdrop-filter:blur(3px)}
+.gpbox{width:min(92%,760px);padding:26px 30px;border-radius:18px;background:linear-gradient(180deg,#1b1540,#0e0a26);border:3px solid var(--pc);box-shadow:0 0 40px color-mix(in srgb,var(--pc) 45%,transparent);color:#fff;text-align:center}
+.gpbox h3{margin:0 0 6px;font:800 34px/1.15 var(--f-display)}
+.gpbox p{margin:0 0 18px;font-size:20px;opacity:.85}
+.gpgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.gpgrid.big{grid-template-columns:repeat(10,1fr);gap:8px}
+.gpgrid button{height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:800 24px/1 var(--f-ui);cursor:pointer}
+.gpgrid button:hover,.gpgrid button:focus-visible{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 30%,transparent);outline:none}
+.gpgrid button.on{background:var(--pc);border-color:#fff;color:#0b0620}
+.gpfoot{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.gpx{padding:10px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 18px/1 var(--f-ui);cursor:pointer}
+.gpx:hover,.gpx:focus-visible{border-color:#fff;outline:none}
 .plate.callable{cursor:pointer;transition:transform .12s ease-out}
 .plate.callable:hover{transform:scale(1.03);z-index:2}
 .plate.callable:hover .in{filter:saturate(.7) brightness(.85)}
@@ -2391,7 +2407,7 @@ function statusHTML(g,r){
   else if(g.phase==='draft'){
     if(cp>=0){const p=g.players[cp],n=inARow(r,cp);
       inner=`${rd}Sceglie <b style="--pc:${p.color}">${esc(p.name)}</b>${n>1?`<span class="dot"></span>${n} scelte di fila`:''}`;
-    }else inner=`${rd}Squadre complete${callOpen(g,r)?`<span class="dot"></span>Chiamate 📣 aperte`:''}${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
+    }else inner=`${rd}${callOpen(g,r)?'Chiamate 📣 e previsioni 🔮 aperte':'Squadre complete'}${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
   }else if(g.phase==='reveal'){
     if(r.revealed<L)inner=`${rd}Classifica · posizione <b>${dispRank(r,L-r.revealed-1)}</b>`;
     else if(r.jolly!=null&&!r.jollyShown)inner=`${rd}Classifica completa · manca il jolly`;
@@ -2419,7 +2435,7 @@ function boardHTML(g,r,ev,eg){
   if(g.phase==='draft'){
     if(g.intro)inner+=introHTML(g,r);
     else inner+=draftBoard(g,r,ev);
-    if(!g.intro&&r.picks.length===r.schedule.length){if(callOpen(g,r))after=`<div class="abs ctalow" style="${px(CX,BOARD_Y+BH()-24,CW,48)}"><button type="button" data-adv>Svela la classifica</button></div>`;
+    if(!g.intro&&r.picks.length===r.schedule.length){if(callOpen(g,r)){if(gPick==null)after=`<div class="abs ctalow" style="${px(CX,BOARD_Y+BH()-24,CW,48)}"><button type="button" data-adv>Svela la classifica</button></div>`}
       else inner+=`<div class="cta"><button type="button" data-adv>Svela la classifica</button></div>`}
   }else{
     const pod=podiumOn(g,r);
@@ -2442,6 +2458,16 @@ function grid(L){
 }
 const short=(s,n=12)=>s.length>n?s.slice(0,n-1)+'…':s;
 
+/* griglia "Indovina la posizione" aperta dal pulsante 🔮 di un nome (solo sullo schermo di gioco) */
+let gPick=null;
+function gPickHTML(g,r,ci,pi){
+  const L=r.chars.length,p=g.players[pi],x=(r.guesses||[])[pi],cur=x&&x.ci===ci?x.pos:null,other=x&&x.ci!==ci?x:null;
+  return `<div class="gpick" role="dialog" aria-label="Indovina la posizione" style="--pc:${p.color}">
+    <div class="gpbox"><h3>🔮 Dove finirà <b>${esc(r.chars[ci])}</b>?</h3>
+    <p><span style="color:${p.color}">${esc(p.name)}</span> · esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}${other?` · sostituisce ${esc(shortOf(r,other.ci))}`:''}</p>
+    <div class="gpgrid${L>20?' big':''}">${range(L).map(k=>`<button type="button" data-gpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>
+    <div class="gpfoot">${cur?'<button type="button" class="gpx" data-gclear>Togli previsione</button>':''}<button type="button" class="gpx" data-gclose>Chiudi</button></div></div></div>`;
+}
 function draftBoard(g,r,ev){
   const L=r.chars.length,gr=grid(L),own=ownerMap(r),canPick=r.picks.length<r.schedule.length,canCall=callOpen(g,r)&&!busy;
   const cp=curPicker(g,r),who=cp>=0?esc(short(g.players[cp].name)):'';
@@ -2451,10 +2477,13 @@ function draftBoard(g,r,ev){
     const fp=fitPlate(name,gr.colW-64,gr.ph-10,gr.cols===3?20:28);
     const just=ev&&((ev.type==='pick'&&ev.ci===ci)||(ev.type==='swap'&&(ev.a===ci||ev.b===ci)));
     const callMe=taken&&canCall,called=!!(taken&&r.calls&&r.calls[o]===ci);
+    const gsOn=callMe&&r.guesses&&r.guesses[o]&&r.guesses[o].ci===ci;
     out+=`<div class="plate${taken?' taken':''}${just?' just':''}${!taken&&canPick?' pickable':''}${callMe?' callable':''}${called?' called':''}" ${!taken&&canPick?`data-pick="${ci}" data-who="${who}" role="button" aria-label="Scegli ${esc(name)}"`:''}${callMe?`data-callpick="${o}" data-ci="${ci}" role="button" tabindex="0" aria-pressed="${called}" aria-label="${called?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}: ${esc(name)} (${esc(g.players[o].name)})"`:''} style="${px(x,y,gr.colW,gr.ph)}">
       <div class="shape"><div class="in">${nmSpan(name,fp)}</div></div>
-      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}</div>`;
+      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}${callMe?`<button type="button" class="gbtn${gsOn?' on':''}" data-gopen="${ci}" style="--pc:${g.players[o].color}" aria-label="Indovina la posizione di ${esc(name)} (${esc(g.players[o].name)})" title="Indovina la posizione">🔮</button>`:''}</div>`;
   });
+  if(canCall&&gPick!=null&&own[gPick]!=null)out+=gPickHTML(g,r,gPick,own[gPick]);
+  else gPick=null;
   return out;
 }
 
@@ -2886,7 +2915,7 @@ function playersHTML(g,r,ev,eg){
           const jlNow=eg&&eg.kind==='jolly'&&eg.ci===q.ci;
           const isJust=eg&&q.ci===eg.ci,isPick=ev&&((ev.type==='pick'&&ev.ci===q.ci)||(ev.type==='swap'&&(ev.a===q.ci||ev.b===q.ci)));
           const f=fit(nm.length+2,tw-(rev?96:40),fs,.5);
-          const cl=r.calls&&r.calls[i]===q.ci?`<span class="cl" title="Chiamata: ${callWord(r).toLowerCase()}">📣 ${callWord(r)}?</span>`:'';
+          const gx=(r.guesses||[])[i],cl=(r.calls&&r.calls[i]===q.ci?`<span class="cl" title="Chiamata: ${callWord(r).toLowerCase()}">📣 ${callWord(r)}?</span>`:'')+(gx&&gx.ci===q.ci&&!rev?'<span class="gs" title="Posizione prevista: si scopre alla rivelazione">🔮</span>':'');
           lines+=`<div class="ln${isJust?' just':''}${isPick?' picked':''}" style="height:${lh}px;font-size:${f}px"><span class="t">– ${esc(nm)}${cl}</span>${rev?(jlNow?`<span class="p swold">+${L-rank+1}</span><span class="p x2 swnew">★ +${pv}</span>`:`<span class="p${jl?' x2':''}">${jl?'★ ':''}+${pv}</span>`):''}</div>`;
         }
         return `<div class="abs panel team pc${lit(i)}"${litAttr(i)} style="${px(tx,ty,tw,th)};--pc:${p.color}">${lines}</div>`;
@@ -3120,7 +3149,7 @@ const CMD={
     if(r.calls[pi]!=null)toast(`📣 ${g.players[pi].name} chiama ${callWord(r).toLowerCase()}: ${r.chars[ci]}`);
   },
   setGuess:(pi,ci,pos)=>{
-    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!g.guessPos||!['draft','reveal'].includes(g.phase))return;
+    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!['draft','reveal'].includes(g.phase)||g.intro||r.picks.length<r.schedule.length)return;
     const L=r.chars.length;r.guesses=r.guesses||[];
     const old=r.guesses[pi];if(old&&old.ci>=L-r.revealed)return; /* già svelato: non si cambia più */
     if(ci==null||!pos){pushHist();r.guesses[pi]=null;save();render();return}
@@ -3374,11 +3403,11 @@ function phoneView(pi){
   const myG=(r.guesses||[])[pi],gLocked=myG&&myG.ci>=L-r.revealed;
   const v={mode:bomb?'bomb':'classic',phase:g.phase,intro:!!g.intro,round:g.cur+1,of:g.numRounds,title:r.title,n:L,reverse:!!r.reverse,
     turn,wait,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
-    rules:{callLast:!bomb,guessPos:!bomb&&!!g.guessPos},
+    rules:{callLast:!bomb,guessPos:!bomb},
     call:(r.calls||[])[pi]!=null?slot(r.calls[pi]):null,
     guess:myG?{s:slot(myG.ci),pos:myG.pos,locked:!!gLocked}:null,
     canCall:callOpen(g,r)&&mine.length>0,
-    canGuess:!bomb&&!!g.guessPos&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
+    canGuess:!bomb&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
   if(bomb)v.shield={can:turn===pi&&shieldOk(g,r,pi),on:r.shield===pi,used:!!(g.shieldUsed||[])[pi]};
   return v;
 }
@@ -3469,6 +3498,10 @@ stage.addEventListener('click',e=>{
   const pv=e.target.closest('[data-peek]');if(pv){run('peek',pv.dataset.peek==='1');return}
   if(e.target.closest('[data-shield]')){run('shield');return}
   const pk=e.target.closest('[data-pick]');if(pk){run('pick',+pk.dataset.pick);return}
+  const go=e.target.closest('[data-gopen]');if(go){gPick=+go.dataset.gopen;render();return}
+  const gp=e.target.closest('[data-gpos]');if(gp&&gPick!=null){const own=ownerMap(R())[gPick],ci=gPick;gPick=null;if(own!=null)run('setGuess',own,ci,+gp.dataset.gpos);else render();return}
+  if(e.target.closest('[data-gclear]')&&gPick!=null){const own=ownerMap(R())[gPick];gPick=null;if(own!=null)run('setGuess',own,null,0);else render();return}
+  if(e.target.closest('[data-gclose]')||(gPick!=null&&e.target.closest('.gpick')&&!e.target.closest('.gpbox'))){gPick=null;render();return}
   const cpk=e.target.closest('[data-callpick]');if(cpk){run('setCall',+cpk.dataset.callpick,+cpk.dataset.ci);return}
   if(e.target.closest('[data-adv]')){run('advance');return}
   const g=G();if(g&&g.phase==='reveal'&&e.target.closest('[data-board]'))run('advance');
@@ -3478,6 +3511,7 @@ let regiaOpen=false;
 function typing(){const a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!['checkbox','button'].includes(a.type)))}
 document.addEventListener('keydown',e=>{
   if(browseOn){if(e.key==='Escape'){e.preventDefault();const ae=document.activeElement;if(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&BR.sel&&BR.sel.edit){ae.blur();return}brEsc()}return}
+  if(!IS_REGIA&&e.key==='Escape'&&gPick!=null&&!regiaOpen){e.preventDefault();gPick=null;render();return}
   if(!IS_REGIA&&e.key==='Escape'){e.preventDefault();regiaOpen?closeRegia():openRegia();return}
   if(!IS_REGIA&&regiaOpen)return;
   if(!IS_REGIA&&homeOn)return;
@@ -3592,13 +3626,13 @@ function callsHTML(g,r){
 /* regia: previsioni segrete della posizione (a fine scelta, fino alla rivelazione di quel nome) */
 let guessDraft={};
 function guessesHTML(g,r){
-  if(!g.guessPos||!['draft','reveal'].includes(g.phase))return '';
+  if(r.mode==='bomb'||!['draft','reveal'].includes(g.phase))return '';
   const L=r.chars.length,done=r.picks.length>=r.schedule.length,gs=r.guesses||[];
   if(!done)return `<div class="sec"><h4>🔮 Indovina la posizione</h4><p class="note">Le previsioni si inseriscono a fine scelta, prima della rivelazione.</p></div>`;
   const miss=g.players.filter((p,pi)=>!gs[pi]).map(p=>p.name);
   const saved=pi=>gs[pi]?' ✓':'';
-  return `<div class="sec"><h4>🔮 Indovina la posizione <small class="note">segrete: non compaiono sullo schermo</small></h4>
-    <p class="note">Ogni giocatore ti dice in privato un suo nome e la posizione (1 = primo). Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.${miss.length&&g.phase==='draft'?` <b>Mancano: ${esc(miss.join(', '))}</b>`:''}</p>
+  return `<div class="sec"><h4>🔮 Indovina la posizione <small class="note">sullo schermo si vede solo 🔮: il numero si scopre alla rivelazione</small></h4>
+    <p class="note">Facoltativa, una a testa: un nome della propria squadra e la posizione (1 = primo). Si sceglie anche dal tabellone col pulsante 🔮 sul nome. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.${miss.length&&g.phase==='draft'?` <b>Mancano: ${esc(miss.join(', '))}</b>`:''}</p>
     <div class="spoil">${g.players.map((p,pi)=>{const x=gs[pi]||(guessDraft[pi]&&{ci:guessDraft[pi].ci,pos:guessDraft[pi].pos||''}),locked=gs[pi]&&x&&x.ci>=L-r.revealed,my=r.picks.filter(q=>q.pi===pi&&q.ci<L-r.revealed);
       return `<div class="crow2"><b style="color:${p.color}">${esc(p.name)}${saved(pi)}</b>${locked?` <span class="note">${esc(shortOf(r,x.ci))} → #${x.pos} · svelato: ${guessPts(r,x.ci,x.pos)?'+'+guessPts(r,x.ci,x.pos):'nessun punto'}</span>`:`
         <select id="gs-${pi}" data-gpi="${pi}" aria-label="Nome scelto da ${esc(p.name)}"><option value="">— nome —</option>${my.map(q=>`<option value="${q.ci}" ${x&&x.ci===q.ci?'selected':''}>${esc(shortOf(r,q.ci))}</option>`).join('')}</select>
@@ -3607,7 +3641,7 @@ function guessesHTML(g,r){
 function rulesSummary(){
   const g=G(),s=store.setup,over=!g||g.phase==='gameEnd',o=over?s:g,isB=(over?s.mode:g.mode)==='bomb';
   if(isB)return `Regole: ${bOpts(o.bombOpts)} opzioni · ${bNum(o.bombN)} bombe${o.bombHide?' (segrete)':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
-  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${o.guessPos?' · indovina la posizione':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
+  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
 }
 function rulesHTML(){
   const g=G(),s=store.setup,over=!!g&&g.phase==='gameEnd',isB=(g&&!over?g.mode||'classic':s.mode)==='bomb',bo=g&&!over?g:s,S=store.settings;
@@ -3618,7 +3652,7 @@ function rulesHTML(){
           <label class="chk"><input type="checkbox" id="jolly" ${(g&&!over?g.jolly:s.jolly)?'checked':''}><span>Personaggio jolly<br><small class="note">Un personaggio a caso per round vale doppio.</small></span></label>
           <label class="chk"><input type="checkbox" id="swaps" ${(g&&!over?g.swaps:s.swaps)?'checked':''}><span>Scambio ⇄<br><small class="note">Una volta a partita ogni giocatore può scambiare un suo personaggio con quello di un avversario, a squadre complete e prima della rivelazione.</small></span></label>
           
-          <label class="chk"><input type="checkbox" id="guessPos" ${(g&&!over?g.guessPos:s.guessPos)?'checked':''}><span>Indovina la posizione 🔮<br><small class="note">A fine scelta ogni giocatore dice in segreto alla regia dove finirà uno dei suoi nomi. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}. Si scopre durante la rivelazione.</small></span></label></div>`}
+          </div>`}
       <p class="note">${over||!g?'Valgono dalla prossima partita.':'Valgono subito per i round non ancora iniziati.'} La modalità si cambia nella scheda Partita.</p></div>
     <div class="sec"><h4>⏱ Timer della scelta</h4>
       <div class="row2"><div class="fld"><label for="opt-timer">Tempo per ogni scelta</label><select id="opt-timer">${TIMER_OPTS.map(n=>`<option value="${n}" ${n===(+S.timer||0)?'selected':''}>${n?n+' secondi':'Nessun timer'}</option>`).join('')}</select></div>
@@ -3869,7 +3903,6 @@ drawer.addEventListener('change',e=>{
   if(t.dataset.gt!=null)run('setGameTheme',+t.dataset.gt,t.value);
   else if(t.id==='nr')run('setNumRounds',+t.value);
   else if(t.id==='jolly')run('setJolly',t.checked);
-  else if(t.id==='guessPos')run('setRuleFlag',t.id,t.checked);
   else if(t.id==='room-lock'){run('roomLock',t.checked);setTimeout(renderRegia,200)}
   else if(t.id==='room-stage'){run('roomStage',t.checked);if(IS_REGIA)store.settings.roomQrStage=t.checked}
   else if(t.dataset&&t.dataset.gpi!=null){
