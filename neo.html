@@ -3310,6 +3310,8 @@ function roomHandle(id,m){
     roomWelcome(x);return;
   }
   if(!x.token)return;
+  if(m.t==='ping'){try{x.conn.send({t:'pong'})}catch(e){}return}
+  if(m.t==='leave'){Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});x.pi=null;roomSaveCfg();roomWelcome(x);refreshRegia();return}
   if(m.t==='claim'){
     const pi=+m.pi,n=roomPlayers().length;if(!(pi>=0&&pi<n))return;
     if(ROOM.locked&&ROOM.seats[x.token]==null)return roomDeny(x,'chiusa','La stanza è chiusa.',true);
