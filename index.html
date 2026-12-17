@@ -470,6 +470,21 @@ h4.foldh{opacity:.85}
 .plate .chip.free{background:#3a4560;color:#b9c6e6}
 .plate .chip.jk{flex:none;background:linear-gradient(180deg,#fff2a8,#ffb200);color:#1a0d00;transform:rotate(3deg)}
 .plate.just .chip{animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}
+/* chiamata "Ultimo!" (pubblica) e previsione della posizione (segreta fino alla rivelazione) */
+.plate>.chip.call{position:absolute;right:12px;top:-12px;transform:rotate(3deg);background:#fff;color:#1a0d00;box-shadow:0 0 0 2px var(--pc),0 2px 8px rgba(0,0,0,.6)}
+.plate .chip.call{background:#fff;color:#1a0d00;box-shadow:0 0 0 2px var(--pc),0 2px 8px rgba(0,0,0,.6)}
+.plate .chip.call.ok{background:#2fe08a}.plate .chip.call.ko{background:#ff6b5a;color:#fff}
+.plate .chip.gs{background:#c9b6ff;color:#1a0d33;box-shadow:0 0 0 2px var(--pc),0 2px 8px rgba(0,0,0,.6)}
+.plate .chip.gs.ko{background:#5c6680;color:#dfe5f5}
+.spot-bonus{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:-6px}
+.spot-bonus div{padding:8px 18px 7px;border-radius:999px;font:800 26px/1 var(--f-ui);color:#fff;background:rgba(0,0,0,.45);border:2px solid var(--pc);animation:sbIn .5s calc(var(--t,1s) + .3s) both}
+.spot-bonus div.ko{opacity:.85}
+@keyframes sbIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+.team .ln .t .cl{font-size:.8em;margin-left:4px}
+.float.neg{color:#ff7a6a}
+.crow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.crow2>b{min-width:90px}
+.crow2 select{flex:1 1 180px;width:auto;min-width:0}.crow2 input[type=number]{flex:none;width:90px!important}
+.crow2 .btns{flex:1;min-width:0}
 @keyframes stamp{from{transform:scale(2.6) rotate(-12deg);opacity:0}to{transform:rotate(-3deg);opacity:1}}
 
 /* classifica */
@@ -711,7 +726,7 @@ h4.foldh{opacity:.85}
 .sec p{margin:0;color:#b8c9ea}
 .fld{display:flex;flex-direction:column;gap:5px}
 .fld label,.fld .lb{font:700 14px/1.2 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:#9fb7e6}
-.drawer input[type=text],.drawer select,.drawer textarea{font:600 18px/1.35 var(--f-ui);color:#fff;background:#050b20;border:1px solid rgba(var(--cyrgb),.4);
+.drawer input[type=text],.drawer input[type=number],.drawer select,.drawer textarea{font:600 18px/1.35 var(--f-ui);color:#fff;background:#050b20;border:1px solid rgba(var(--cyrgb),.4);
   border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;min-width:0}
 .drawer select:disabled{opacity:.55}
 .drawer textarea{min-height:420px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.55}
@@ -1357,10 +1372,23 @@ function buildSchedule(order,K){
 }
 function ownerMap(r){const a=new Array(r.chars.length).fill(null);r.picks.forEach(p=>a[p.ci]=p.pi);return a}
 const isJolly=(r,ci)=>r.jolly!=null&&r.jollyShown&&r.jolly===ci;
+/* chiamata "Ultimo!": esattamente ultimo +8, negli ultimi 3 +3, altrimenti −3 ("ultimo" = il nome che vale meno punti) */
+const CALL_PTS={exact:8,near:3,miss:-3},GUESS_PTS={exact:5,near:2};
+const callWord=r=>r.reverse?'Primo':'Ultimo';
+function callPts(r,ci){const L=r.chars.length;return ci===L-1?CALL_PTS.exact:ci>=L-3?CALL_PTS.near:CALL_PTS.miss}
+/* indovina la posizione: esatta +5, sbagliata di uno +2 (sulla posizione che si vede sul tabellone) */
+function guessPts(r,ci,pos){const d=Math.abs(dispRank(r,ci)-pos);return d===0?GUESS_PTS.exact:d===1?GUESS_PTS.near:0}
+/* bonus legati a un nome: vanno a chi ha fatto la chiamata o la previsione */
+function bonusOn(r,ci){
+  const out=[];
+  (r.calls||[]).forEach((c,pi)=>{if(c===ci)out.push({pi,kind:'call',pts:callPts(r,ci)})});
+  (r.guesses||[]).forEach((x,pi)=>{if(x&&x.ci===ci)out.push({pi,kind:'guess',pos:x.pos,pts:guessPts(r,ci,x.pos)})});
+  return out;
+}
 function roundPts(r){
   if(r.mode==='bomb'){const pts=G().players.map(()=>0);r.picks.forEach((q,k)=>{pts[q.pi]+=bVal(r,k)});return pts}
   const pts=G().players.map(()=>0),L=r.chars.length,own=ownerMap(r);
-  for(let k=0;k<r.revealed;k++){const o=own[L-k-1];if(o!=null)pts[o]+=k+1}
+  for(let k=0;k<r.revealed;k++){const o=own[L-k-1];if(o!=null)pts[o]+=k+1;bonusOn(r,L-k-1).forEach(b=>pts[b.pi]+=b.pts)}
   if(r.jolly!=null&&r.jollyShown){const o=own[r.jolly];if(o!=null)pts[o]+=L-r.jolly}
   return pts;
 }
@@ -1406,7 +1434,7 @@ function startGame(){
   const prev=store.game;
   store.game={players:names.map((x,i)=>({name:x,color:playerColor(x,i)})),host:String(s.host||'').trim()||'Presentatore',
     numRounds:n,mode:s.mode==='bomb'?'bomb':'classic',bombOpts:bOpts(s.bombOpts),bombN:bNum(s.bombN),bombHide:!!s.bombHide,
-    jolly:s.mode!=='bomb'&&!!s.jolly,swaps:s.mode!=='bomb'&&!!s.swaps,swapsUsed:[],shieldUsed:[],perHead:Math.max(4,+s.perHead||4),reverse:range(n).map(i=>!!(s.reverse||[])[i]),themeIds:fitIds(s.themeIds,n),rounds:[],cur:0,phase:'draft',intro:!!store.settings.intro};
+    jolly:s.mode!=='bomb'&&!!s.jolly,swaps:s.mode!=='bomb'&&!!s.swaps,callLast:s.mode!=='bomb'&&!!s.callLast,guessPos:s.mode!=='bomb'&&!!s.guessPos,swapsUsed:[],shieldUsed:[],perHead:Math.max(4,+s.perHead||4),reverse:range(n).map(i=>!!(s.reverse||[])[i]),themeIds:fitIds(s.themeIds,n),rounds:[],cur:0,phase:'draft',intro:!!store.settings.intro};
   const r=makeRound(0);
   if(!r){store.game=prev;return false}
   store.game.rounds.push(r);hist=[];cancelAnim();save();render();if(bootDone)playGameIntro();return true;
@@ -1898,10 +1926,12 @@ function refreshPendingRound(themeId,onlyTitle){
 const dispRank=(r,ci)=>r.reverse?r.chars.length-ci:ci+1;
 function evGain(r,ev){
   if(!ev)return null;const L=r.chars.length,own=ownerMap(r);
-  if(ev.type==='reveal'){const rank=L-r.revealed+1,pi=own[rank-1];
+  const gains=G().players.map(()=>0);
+  if(ev.type==='reveal'){const rank=L-r.revealed+1,pi=own[rank-1],bonus=bonusOn(r,rank-1);
     const kind=rank===1&&pi!=null?'crown':rank<=3?'podium':rank===L&&pi!=null?'fail':'normal';
-    return {ci:rank-1,rank,pi,pts:r.revealed,kind}}
-  if(ev.type==='jolly'){const ci=r.jolly;return {ci,rank:ci+1,pi:own[ci],pts:L-ci,kind:'jolly'}}
+    if(pi!=null)gains[pi]+=r.revealed;bonus.forEach(b=>gains[b.pi]+=b.pts);
+    return {ci:rank-1,rank,pi,pts:r.revealed,kind,bonus,gains}}
+  if(ev.type==='jolly'){const ci=r.jolly,pi=own[ci];if(pi!=null)gains[pi]+=L-ci;return {ci,rank:ci+1,pi,pts:L-ci,kind:'jolly',bonus:[],gains}}
   return null;
 }
 /* t = attesa prima che compaia il nome, hold = quanto resta a schermo il nome svelato */
@@ -2125,7 +2155,7 @@ function draftBoard(g,r,ev){
     const just=ev&&((ev.type==='pick'&&ev.ci===ci)||(ev.type==='swap'&&(ev.a===ci||ev.b===ci)));
     out+=`<div class="plate${taken?' taken':''}${just?' just':''}${!taken&&canPick?' pickable':''}" ${!taken&&canPick?`data-pick="${ci}" data-who="${who}" role="button" aria-label="Scegli ${esc(name)}"`:''} style="${px(x,y,gr.colW,gr.ph)}">
       <div class="shape"><div class="in">${nmSpan(name,fp)}</div></div>
-      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}</div>`;
+      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}</div>`;
   });
   return out;
 }
@@ -2193,6 +2223,11 @@ function bombBoard(g,r,ev){
   });
   return out+fx;
 }
+function bonusChips(g,r,ci,narrow){
+  return bonusOn(r,ci).map(b=>{const c=g.players[b.pi].color,ok=b.pts>0;
+    return b.kind==='call'?`<span class="chip call ${ok?'ok':'ko'}" style="--pc:${c}" title="Chiamata ${callWord(r)}">📣${narrow?'':' '}${b.pts>0?'+':'−'}${Math.abs(b.pts)}</span>`
+      :`<span class="chip gs${ok?'':' ko'}" style="--pc:${c}" title="Previsione #${b.pos}">🔮${b.pts?' +'+b.pts:''}</span>`}).join('');
+}
 function rankBoard(g,r,ev,eg){
   const L=r.chars.length,gr=grid(L),own=ownerMap(r);let out='';
   for(let rank=1;rank<=L;rank++){
@@ -2204,7 +2239,7 @@ function rankBoard(g,r,ev,eg){
     out+=`<div class="slot${shown?'':' hid'}${next?' next':''}${just?' just':''}${rank<=3?' top':''}${jl?' jl':''}" style="${px(x,y,gr.colW,gr.ph)}${rd}">
       <span class="rk">${dispRank(r,ci)}</span>
       <div class="plate"><div class="shape"><div class="in">${shown?nmSpan(name,fp):'<span class="nm" style="font-size:22px">? ? ?</span>'}</div></div>
-      ${jl||shown?`<div class="chiprow">${jl?`<span class="chip jk">Jolly ×2</span>`:''}${shown?(o!=null?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name,gr.cols===3?(jl?6:9):12))} +${pts}</span>`:`<span class="chip free">Libero</span>`):''}</div>`:''}</div></div>`;
+      ${jl||shown?`<div class="chiprow">${shown?bonusChips(g,r,ci,gr.cols===3):''}${jl?`<span class="chip jk">Jolly ×2</span>`:''}${shown?(o!=null?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name,gr.cols===3?(jl?6:9):12))} +${pts}</span>`:`<span class="chip free">Libero</span>`):''}</div>`:''}</div></div>`;
   }
   return out;
 }
@@ -2298,15 +2333,24 @@ async function ensureImgs(themeId,extra){
 function spotHTML(g,r,eg){
   const name=r.chars[eg.ci],p=eg.pi!=null?g.players[eg.pi]:null;
   const rv=r.reverse,eb=eg.kind==='jolly'?'Personaggio jolly · punti doppi':eg.kind==='crown'?(rv?'Ultimo posto · colpo grosso!':'Primo posto · colpo grosso!'):eg.kind==='podium'?(eg.rank===1?(rv?'Ultimo posto':'Primo posto'):(rv?'Gli ultimi tre':'Podio')):eg.kind==='fail'?(rv?'Primo posto · che flop!':'Ultimo posto · che flop!'):'';
+  const callOk=(eg.bonus||[]).some(b=>b.kind==='call'&&b.pts===CALL_PTS.exact);
+  const eb2=callOk?'📣 Chiamata azzeccata!':eb;
   const big=eg.kind==='jolly'?'×2':'#'+dispRank(r,eg.ci);
   const own=p?`+${eg.pts}${eg.kind==='jolly'?' bonus':''} · ${esc(p.name)}`:eg.kind==='jolly'?'Era libero · nessun bonus':"Nessuno l'ha scelto";
   const img=store.settings.charImgs?imgFor(r,name):'';
-  return `<div class="spot ${eg.kind}${img?' has-img':''}">${eg.kind==='crown'?`<canvas class="confetti" width="${CW}" height="${BH()}"></canvas>`:''}<div class="flash"></div>${eb?`<div class="spot-eb">${eb}</div>`:''}<div class="big-rk"><span>${big}</span></div>
+  return `<div class="spot ${eg.kind}${img?' has-img':''}">${eg.kind==='crown'?`<canvas class="confetti" width="${CW}" height="${BH()}"></canvas>`:''}<div class="flash"></div>${eb2?`<div class="spot-eb">${eb2}</div>`:''}<div class="big-rk"><span>${big}</span></div>
     ${img?`<div class="spimg"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>`:''}
     <div class="plate bp"><div class="shape"><div class="in">${nmSpan(name,fitPlate(name,640,96,46))}</div></div></div>
     ${r.unis&&r.unis[eg.ci]?`<div class="spot-uni">${catIcon(r.unis[eg.ci])}${esc(r.unis[eg.ci])}</div>`:''}
     ${eg.kind!=='jolly'&&valFor(r,name)?`<div class="spot-val">${esc(valFor(r,name))}</div>`:''}
-    <div class="own${p?'':' free'}" style="--pc:${p?p.color:'#8f9bb8'}">${own}</div></div>`;
+    <div class="own${p?'':' free'}" style="--pc:${p?p.color:'#8f9bb8'}">${own}</div>${spotBonusHTML(g,r,eg)}</div>`;
+}
+function spotBonusHTML(g,r,eg){
+  const b=(eg.bonus||[]);if(!b.length)return '';
+  const T=TIMING[eg.kind].t,sg=v=>v>0?`+${v}`:v<0?`−${-v}`:'nessun punto';
+  return `<div class="spot-bonus" style="--t:${T}s">${b.map(x=>{const p=g.players[x.pi];
+    const txt=x.kind==='call'?`📣 ${esc(p.name)} l'aveva chiamato ${callWord(r).toLowerCase()} · ${sg(x.pts)}`:`🔮 ${esc(p.name)} aveva detto #${x.pos} · ${sg(x.pts)}`;
+    return `<div class="${x.pts>0?'ok':'ko'}" style="--pc:${p.color}">${txt}</div>`}).join('')}</div>`;
 }
 
 /* schermata d'attesa all'inizio di ogni round */
@@ -2501,12 +2545,12 @@ function playersHTML(g,r,ev,eg){
   const anyDone=g.rounds.some((x,k)=>roundDone(k));
   let rank=g.players.map((_,i)=>anyDone?1+g.players.filter((_,j)=>cpt[j]>cpt[i]||(cpt[j]===cpt[i]&&tot[j]>tot[i])).length:0);
   if(g.mode==='bomb'&&anyDone){const {tot:bt,bm,t3}=bombFinal(),c=(a,b)=>bt[b]-bt[a]||bm[a]-bm[b]||t3[b]-t3[a];rank=g.players.map((_,i)=>1+g.players.filter((_,j)=>c(j,i)<0).length)}
-  const gainPi=eg?eg.pi:null,gainPts=eg?eg.pts:0;
+  const gainOf=i=>eg&&eg.gains?eg.gains[i]:0;
   /* posizione nel round durante la rivelazione: bollino sul punteggio; con 4+ giocatori i primi tre hanno il bordo oro/argento/bronzo */
   /* bollini e bordi compaiono da metà classifica in poi */
   /* durante l'animazione si mostra la situazione PRIMA della rivelazione; si aggiorna (swapRanks) quando salgono i punti */
   const phaseOk=['reveal','jolly','roundEnd'].includes(g.phase)&&!g.intro,half=Math.ceil(L/2);
-  const before=pts.map((v,i)=>gainPi===i?v-gainPts:v);
+  const before=pts.map((v,i)=>v-gainOf(i));
   const revBefore=eg&&eg.kind!=='jolly'?r.revealed-1:r.revealed;
   const live=phaseOk&&revBefore>=half,liveN=phaseOk&&r.revealed>=half;
   const rankOf=arr=>arr.map(v=>1+arr.filter(x=>x>v).length);
@@ -2520,8 +2564,8 @@ function playersHTML(g,r,ev,eg){
     const colH=n*cardH+(n-1)*gapC,y0=PAD+(H-2*PAD-colH)/2;
     for(let i=a;i<b;i++){
       const y=y0+(i-a)*(cardH+gapC),p=g.players[i],active=i===cp,mirror=!horiz&&n===2&&i-a===1;
-      const myPicks=r.picks.filter(q=>q.pi===i),gaining=gainPi===i;
-      const shown=gaining?pts[i]-gainPts:pts[i];
+      const myPicks=r.picks.filter(q=>q.pi===i),gaining=!!gainOf(i);
+      const shown=pts[i]-gainOf(i);
       const bar=(bx,by,bw,bh,nameSize)=>`<div class="abs bar${active?' active':''}${lit(i)}"${litAttr(i)} style="${px(bx,by,bw,bh)};--pc:${p.color}">
         <span class="stripe"></span><div class="who"><span class="nm" style="font-size:${nameSize}px">${esc(p.name)}</span>
         <span class="meta">${rank[i]?`<span class="medal m${Math.min(rank[i],4)}" title="Posizione in classifica">${rank[i]}°</span>`:''}${g.mode==='bomb'?'':`<span class="ptl">Punti: ${cpt[i]}</span>`}${g.mode==='bomb'&&(bGoodLeft(r)>SHIELD_MIN||r.shield===i)&&g.phase==='draft'?`<span class="shb${(g.shieldUsed||[])[i]?' used':''}${r.shield===i?' on':''}${active&&(shieldOk(g,r,i)||r.shield===i)?' can':''}"${active&&(shieldOk(g,r,i)||r.shield===i)?' data-shield role="button"':''} title="${(g.shieldUsed||[])[i]?'Scudo già usato':'Scudo disponibile · clic o S per attivarlo nel proprio turno'}">🛡</span>`:''}${g.swaps&&(g.swapsUsed||[])[i]?'<span class="swu" title="Scambio già usato">⇄ usato</span>':''}</span></div>
@@ -2544,7 +2588,8 @@ function playersHTML(g,r,ev,eg){
           const jlNow=eg&&eg.kind==='jolly'&&eg.ci===q.ci;
           const isJust=eg&&q.ci===eg.ci,isPick=ev&&((ev.type==='pick'&&ev.ci===q.ci)||(ev.type==='swap'&&(ev.a===q.ci||ev.b===q.ci)));
           const f=fit(nm.length+2,tw-(rev?96:40),fs,.5);
-          lines+=`<div class="ln${isJust?' just':''}${isPick?' picked':''}" style="height:${lh}px;font-size:${f}px"><span class="t">– ${esc(nm)}</span>${rev?(jlNow?`<span class="p swold">+${L-rank+1}</span><span class="p x2 swnew">★ +${pv}</span>`:`<span class="p${jl?' x2':''}">${jl?'★ ':''}+${pv}</span>`):''}</div>`;
+          const cl=r.calls&&r.calls[i]===q.ci?'<span class="cl" title="Chiamata">📣</span>':'';
+          lines+=`<div class="ln${isJust?' just':''}${isPick?' picked':''}" style="height:${lh}px;font-size:${f}px"><span class="t">– ${esc(nm)}${cl}</span>${rev?(jlNow?`<span class="p swold">+${L-rank+1}</span><span class="p x2 swnew">★ +${pv}</span>`:`<span class="p${jl?' x2':''}">${jl?'★ ':''}+${pv}</span>`):''}</div>`;
         }
         return `<div class="abs panel team pc${lit(i)}"${litAttr(i)} style="${px(tx,ty,tw,th)};--pc:${p.color}">${lines}</div>`;
       };
@@ -2597,13 +2642,12 @@ function afterRender(g,r,ev,eg){
     revealBus=SFX.reveal(eg,r.chars.length);
     if(eg.kind==='crown')timers.push(setTimeout(()=>confetti('.spot .confetti'),tm.t*1000));
     timers.push(setTimeout(()=>{
-      const el=stage.querySelector('[data-tick]');
-      if(el){
-        const from=+el.dataset.from,to=+el.dataset.tick,t0=performance.now();
-        const fl=document.createElement('div');fl.className='float';fl.textContent='+'+(to-from)+(eg.kind==='jolly'?' jolly':'');el.appendChild(fl);
-        const step=t=>{const k=Math.min(1,(t-t0)/600);el.firstChild.nodeValue=String(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(step)};
+      stage.querySelectorAll('[data-tick]').forEach(el=>{
+        const from=+el.dataset.from,to=+el.dataset.tick,t0=performance.now(),d=to-from;
+        const fl=document.createElement('div');fl.className='float'+(d<0?' neg':'');fl.textContent=(d<0?'−'+(-d):'+'+d)+(eg.kind==='jolly'?' jolly':'');el.appendChild(fl);
+        const step=t=>{const k=Math.min(1,(t-t0)/600);el.firstChild.nodeValue=String(Math.round(from+d*k));if(k<1)requestAnimationFrame(step)};
         requestAnimationFrame(step);
-      }
+      });
       if(lastEvent)lastEvent.swapped=true;swapRanks();
     },(tm.t+tm.hold+.15)*1000));
     /* dopo il 1° posto (e dopo il jolly) si prosegue da soli: jolly se c'è, poi risultati del round */
@@ -2720,7 +2764,7 @@ const CMD={
   },
   profileSave:(name,id)=>{
     const s=store.setup,P=store.profiles||(store.profiles=[]);name=String(name||'').trim().slice(0,40)||`Profilo ${P.length+1}`;
-    const pr={id:id||uid(),name,saved:Date.now(),setup:JSON.parse(JSON.stringify({players:s.players,host:s.host,mode:s.mode,numRounds:s.numRounds,perHead:s.perHead,jolly:s.jolly,swaps:s.swaps,bombOpts:s.bombOpts,bombN:s.bombN,bombHide:s.bombHide,pcol:s.pcol||{}})),
+    const pr={id:id||uid(),name,saved:Date.now(),setup:JSON.parse(JSON.stringify({players:s.players,host:s.host,mode:s.mode,numRounds:s.numRounds,perHead:s.perHead,jolly:s.jolly,swaps:s.swaps,callLast:s.callLast,guessPos:s.guessPos,bombOpts:s.bombOpts,bombN:s.bombN,bombHide:s.bombHide,pcol:s.pcol||{}})),
       settings:JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(store.settings).filter(([k])=>!['showName','logo','unisOff'].includes(k)))))};
     const i=P.findIndex(p=>p.id===pr.id||p.name.toLowerCase()===name.toLowerCase());if(i>=0){pr.id=P[i].id;P[i]=pr}else P.push(pr);
     save();toast(`Profilo "${name}" salvato.`);
@@ -2738,7 +2782,7 @@ const CMD={
     const snap=store.game?JSON.stringify(store.game):null;
     if(Array.isArray(d.themes)&&d.themes.length){const have=new Set(store.themes.map(t=>t.id));d.themes.forEach(t=>{if(t&&t.id&&typeof t.title==='string'&&typeof t.text==='string'){if(have.has(t.id))Object.assign(themeById(t.id),t);else store.themes.push(t)}})}
     if(d.settings&&typeof d.settings==='object')Object.keys(store.settings).forEach(k=>{if(k in d.settings&&typeof d.settings[k]===typeof store.settings[k])store.settings[k]=d.settings[k]});
-    if(d.setup&&typeof d.setup==='object')['players','host','mode','numRounds','perHead','jolly','swaps','bombOpts','bombN','bombHide','pcol','themeIds','reverse'].forEach(k=>{if(k in d.setup)store.setup[k]=d.setup[k]});
+    if(d.setup&&typeof d.setup==='object')['players','host','mode','numRounds','perHead','jolly','swaps','callLast','guessPos','bombOpts','bombN','bombHide','pcol','themeIds','reverse'].forEach(k=>{if(k in d.setup)store.setup[k]=d.setup[k]});
     if(Array.isArray(d.profiles))d.profiles.forEach(p=>{if(p&&p.id&&p.setup){const P=store.profiles||(store.profiles=[]);const i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.push(p)}});
     applyPlateFont();applyTheme();
     if(startGame()){if(snap)hist=[snap]}else save();
@@ -2766,6 +2810,24 @@ const CMD={
     cancelAnim();pushHist();const pj=qb.pi;qa.pi=pj;qb.pi=pi;g.swapsUsed[pi]=true;
     lastEvent={type:'swap',a,b,pi,pj};SFX.whoosh();save();render();broadcast();
     toast(`⇄ ${g.players[pi].name} scambia ${shortOf(r,a)} con ${shortOf(r,b)} di ${g.players[pj].name}`);
+  },
+  setRuleFlag:(k,v)=>{
+    if(!['callLast','guessPos'].includes(k))return;
+    store.setup[k]=!!v;const g=G();if(g&&g.phase!=='gameEnd'&&g.mode!=='bomb')g[k]=!!v;save();render();
+  },
+  setCall:(pi,ci)=>{
+    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!g.callLast||g.phase!=='draft')return;
+    if(ci!=null&&!r.picks.some(q=>q.pi===pi&&q.ci===ci))return;
+    pushHist();r.calls=r.calls||[];r.calls[pi]=(ci==null||r.calls[pi]===ci)?null:ci;save();render();
+    if(r.calls[pi]!=null)toast(`📣 ${g.players[pi].name} chiama ${callWord(r).toLowerCase()}: ${r.chars[ci]}`);
+  },
+  setGuess:(pi,ci,pos)=>{
+    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!g.guessPos||!['draft','reveal'].includes(g.phase))return;
+    const L=r.chars.length;r.guesses=r.guesses||[];
+    const old=r.guesses[pi];if(old&&old.ci>=L-r.revealed)return; /* già svelato: non si cambia più */
+    if(ci==null||!pos){pushHist();r.guesses[pi]=null;save();render();return}
+    if(!r.picks.some(q=>q.pi===pi&&q.ci===ci)||ci>=L-r.revealed)return;
+    pushHist();r.guesses[pi]={ci,pos:Math.max(1,Math.min(L,Math.round(+pos)))};save();render();
   },
   setJolly:v=>{
     store.setup.jolly=!!v;const g=G();
@@ -3047,10 +3109,32 @@ function roundInfo(id){
 function roundRow(i,sel,canDrag,chip){
   return `<div class="prow"><button type="button" class="grip" data-grip="${i}" ${canDrag?'':'disabled'} title="Tieni premuto e trascina per spostare" aria-label="Sposta il round ${i+1}">⠿</button><span class="rn">R${i+1}</span>${sel}${chip||''}</div>`;
 }
+/* regia: chiamate "Ultimo!" (durante la scelta) */
+function callsHTML(g,r){
+  if(!g.callLast||g.phase!=='draft')return '';
+  const cs=r.calls||[];
+  return `<div class="sec"><h4>📣 Chiamate "${callWord(r)}!"</h4><p class="note">Clicca il nome che il giocatore dichiara ${callWord(r).toLowerCase()} (uno a testa per round; riclicca per togliere). Esattamente ${callWord(r).toLowerCase()} +${CALL_PTS.exact}, ${r.reverse?'nei primi 3':'negli ultimi 3'} +${CALL_PTS.near}, altrimenti ${CALL_PTS.miss}.</p>
+    ${g.players.map((p,pi)=>{const my=r.picks.filter(q=>q.pi===pi);return `<div class="crow2"><b style="color:${p.color}">${esc(p.name)}</b> <span class="btns">${my.length?my.map(q=>`<button class="btn sm${cs[pi]===q.ci?' pri':''}" data-call="${pi}" data-ci="${q.ci}" aria-pressed="${cs[pi]===q.ci}">${cs[pi]===q.ci?'📣 ':''}${esc(shortOf(r,q.ci))}</button>`).join(''):'<small class="note">nessun nome ancora</small>'}</span></div>`}).join('')}</div>`;
+}
+/* regia: previsioni segrete della posizione (a fine scelta, fino alla rivelazione di quel nome) */
+let guessDraft={};
+function guessesHTML(g,r){
+  if(!g.guessPos||!['draft','reveal'].includes(g.phase))return '';
+  const L=r.chars.length,done=r.picks.length>=r.schedule.length,gs=r.guesses||[];
+  if(!done)return `<div class="sec"><h4>🔮 Indovina la posizione</h4><p class="note">Le previsioni si inseriscono a fine scelta, prima della rivelazione.</p></div>`;
+  const miss=g.players.filter((p,pi)=>!gs[pi]).map(p=>p.name);
+  const saved=pi=>gs[pi]?' ✓':'';
+  return `<div class="sec"><h4>🔮 Indovina la posizione <small class="note">segrete: non compaiono sullo schermo</small></h4>
+    <p class="note">Ogni giocatore ti dice in privato un suo nome e la posizione (1 = primo). Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.${miss.length&&g.phase==='draft'?` <b>Mancano: ${esc(miss.join(', '))}</b>`:''}</p>
+    <div class="spoil">${g.players.map((p,pi)=>{const x=gs[pi]||(guessDraft[pi]&&{ci:guessDraft[pi].ci,pos:guessDraft[pi].pos||''}),locked=gs[pi]&&x&&x.ci>=L-r.revealed,my=r.picks.filter(q=>q.pi===pi&&q.ci<L-r.revealed);
+      return `<div class="crow2"><b style="color:${p.color}">${esc(p.name)}${saved(pi)}</b>${locked?` <span class="note">${esc(shortOf(r,x.ci))} → #${x.pos} · svelato: ${guessPts(r,x.ci,x.pos)?'+'+guessPts(r,x.ci,x.pos):'nessun punto'}</span>`:`
+        <select id="gs-${pi}" data-gpi="${pi}" aria-label="Nome scelto da ${esc(p.name)}"><option value="">— nome —</option>${my.map(q=>`<option value="${q.ci}" ${x&&x.ci===q.ci?'selected':''}>${esc(shortOf(r,q.ci))}</option>`).join('')}</select>
+        <input type="number" id="gp-${pi}" data-gpi="${pi}" min="1" max="${L}" value="${x&&x.pos?x.pos:''}" placeholder="#" aria-label="Posizione prevista da ${esc(p.name)}" style="width:80px">`}</div>`}).join('')}</div></div>`;
+}
 function rulesSummary(){
   const g=G(),s=store.setup,over=!g||g.phase==='gameEnd',o=over?s:g,isB=(over?s.mode:g.mode)==='bomb';
   if(isB)return `Regole: ${bOpts(o.bombOpts)} opzioni · ${bNum(o.bombN)} bombe${o.bombHide?' (segrete)':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
-  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
+  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${o.callLast?' · chiamata ultimo':''}${o.guessPos?' · indovina la posizione':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
 }
 function rulesHTML(){
   const g=G(),s=store.setup,over=!!g&&g.phase==='gameEnd',isB=(g&&!over?g.mode||'classic':s.mode)==='bomb',bo=g&&!over?g:s,S=store.settings;
@@ -3059,7 +3143,9 @@ function rulesHTML(){
           <label class="chk"><input type="checkbox" id="bh" ${bo.bombHide?'checked':''}><span>Numero di bombe segreto<br><small class="note">I giocatori non sanno quante bombe ci sono.</small></span></label></div>`:`
           <div class="fld"><label for="ph">Personaggi a testa</label><select id="ph">${PER_HEAD.map(n=>`<option value="${n}" ${n===((g&&!over?g.perHead:s.perHead)||4)?'selected':''}>${n}</option>`).join('')}</select></div>
           <label class="chk"><input type="checkbox" id="jolly" ${(g&&!over?g.jolly:s.jolly)?'checked':''}><span>Personaggio jolly<br><small class="note">Un personaggio a caso per round vale doppio.</small></span></label>
-          <label class="chk"><input type="checkbox" id="swaps" ${(g&&!over?g.swaps:s.swaps)?'checked':''}><span>Scambio ⇄<br><small class="note">Una volta a partita ogni giocatore può scambiare un suo personaggio con quello di un avversario, a squadre complete e prima della rivelazione.</small></span></label></div>`}
+          <label class="chk"><input type="checkbox" id="swaps" ${(g&&!over?g.swaps:s.swaps)?'checked':''}><span>Scambio ⇄<br><small class="note">Una volta a partita ogni giocatore può scambiare un suo personaggio con quello di un avversario, a squadre complete e prima della rivelazione.</small></span></label>
+          <label class="chk"><input type="checkbox" id="callLast" ${(g&&!over?g.callLast:s.callLast)?'checked':''}><span>Chiamata "Ultimo!" 📣<br><small class="note">Una volta per round ogni giocatore può dichiarare che un suo nome finirà ultimo. Esattamente ultimo +${CALL_PTS.exact}, negli ultimi 3 +${CALL_PTS.near}, altrimenti ${CALL_PTS.miss}. La chiamata si vede sul tabellone.</small></span></label>
+          <label class="chk"><input type="checkbox" id="guessPos" ${(g&&!over?g.guessPos:s.guessPos)?'checked':''}><span>Indovina la posizione 🔮<br><small class="note">A fine scelta ogni giocatore dice in segreto alla regia dove finirà uno dei suoi nomi. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}. Si scopre durante la rivelazione.</small></span></label></div>`}
       <p class="note">${over||!g?'Valgono dalla prossima partita.':'Valgono subito per i round non ancora iniziati.'} La modalità si cambia nella scheda Partita.</p></div>
     <div class="sec"><h4>⏱ Timer della scelta</h4>
       <div class="row2"><div class="fld"><label for="opt-timer">Tempo per ogni scelta</label><select id="opt-timer">${TIMER_OPTS.map(n=>`<option value="${n}" ${n===(+S.timer||0)?'selected':''}>${n?n+' secondi':'Nessun timer'}</option>`).join('')}</select></div>
@@ -3098,6 +3184,7 @@ function renderRegia(){
           <button class="btn pri" data-act="ngp" ${ngpBusy?'disabled':''}>${ngpBusy?'Preparo…':confirmNgp>Date.now()?'Confermi? Liste nuove':'Nuova partita +'}</button></div></div>
         <p class="note"><b>Nuova partita</b>: si riparte dal round 1 con i punteggi a zero, stessi giocatori e liste. <b>Nuova partita +</b>: stessi round, giocatori in ordine casuale e liste mai giocate (se mancano, ne genera a caso dalle classifiche online). Puoi annullarle.</p>
         ${g&&g.jolly&&g.phase==='draft'?`<div class="btns"><button class="btn sm" data-act="reroll">★ Estrai un altro jolly</button></div>`:''}
+        ${g&&r&&r.mode!=='bomb'?callsHTML(g,r)+guessesHTML(g,r):''}
         ${g&&r&&r.mode==='bomb'?bombToolsHTML(g,r,curPicker(g,r),'dr')+bombListHTML(g,r):''}
         ${g&&swapOpen(g,r)?swapHTML(g,r):''}</div>
       <div class="sec"><h4>Giocatori <small class="note">${s.players.length} di ${MAX_P} · scelgono in quest'ordine; a ogni round si parte dal successivo</small></h4>
@@ -3178,6 +3265,7 @@ drawer.addEventListener('click',e=>{
     if(confirmRm.id!==id||confirmRm.until<Date.now()){confirmRm={id,until:Date.now()+5000};renderRegia();setTimeout(()=>{if(confirmRm.id===id&&!drawerEditing())renderRegia()},5100);return}
     confirmRm={id:null,until:0};if(id===editId&&!catSel)editId=null;run('themeDel',id);if(IS_REGIA)renderRegia();return}
   const tp=e.target.closest('[data-tpin]');if(tp){run('themePin',tp.dataset.tpin);renderRegia();return}
+  const cb=e.target.closest('[data-call]');if(cb){run('setCall',+cb.dataset.call,+cb.dataset.ci);renderRegia();return}
   const cs=e.target.closest('[data-csel]');if(cs){catSel=cs.dataset.csel;confirmDel=0;renderRegia();libTop();return}
   const ct=e.target.closest('[data-csel-theme]');if(ct){catSel=null;editId=ct.dataset.cselTheme;libPage='edit';confirmDel=0;renderRegia();libTop();return}
   const ob=e.target.closest('[data-on]');
@@ -3302,6 +3390,13 @@ drawer.addEventListener('change',e=>{
   if(t.dataset.gt!=null)run('setGameTheme',+t.dataset.gt,t.value);
   else if(t.id==='nr')run('setNumRounds',+t.value);
   else if(t.id==='jolly')run('setJolly',t.checked);
+  else if(t.id==='callLast'||t.id==='guessPos')run('setRuleFlag',t.id,t.checked);
+  else if(t.dataset&&t.dataset.gpi!=null){
+    /* il nome e la posizione si scelgono in due passi: si tiene la bozza finché ci sono entrambi */
+    const pi=+t.dataset.gpi,ci=$(`#gs-${pi}`).value,pos=$(`#gp-${pi}`).value;
+    guessDraft[pi]={ci:ci===''?null:+ci,pos:pos===''?0:+pos};
+    if(guessDraft[pi].ci!=null&&guessDraft[pi].pos){run('setGuess',pi,guessDraft[pi].ci,guessDraft[pi].pos);delete guessDraft[pi];renderRegia()}
+  }
   else if(t.id==='swaps')run('setSwaps',t.checked);
   else if(t.id==='sw-pi'){swapSel={pi:+t.value,a:null,b:null};renderRegia()}
   else if(t.id==='sw-a'){swapSel.a=t.value===''?null:+t.value}
