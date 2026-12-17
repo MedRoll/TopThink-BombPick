@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gioca · TopThink · BombPick</title>
+<meta name="theme-color" content="#0d0a26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a26'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23ffd24d'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+/* Pagina per il telefono: si sceglie qui, si guarda lo schermo condiviso.
+   Stessa famiglia di colori della grafica Neo: iride per TopThink, brace per BombPick. */
+:root{--ink:#0d0a26;--deep:#191347;--surf:35,28,92;--line:rgba(190,178,255,.18);--a:#8f7cff;--b:#45e0ff;--argb:143,124,255;
+  --text:#f3f1ff;--mute:#a9a3d9;--gold:#ffd166;--good:#2fe08a;--bad:#ff6b5a;color-scheme:dark}
+body.bomb{--ink:#1d0711;--deep:#360b1b;--surf:74,18,38;--line:rgba(255,180,170,.18);--a:#ff4f6d;--b:#ffb04a;--argb:255,79,109;--mute:#e7a9a4}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--text)}
+body{font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(var(--argb),.35),transparent 70%),linear-gradient(180deg,var(--deep),var(--ink) 60%) fixed;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transition:background .4s}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:6px 0 0;font:800 26px/1.1 system-ui,sans-serif;letter-spacing:-.02em}
+h1 i{font-style:normal;color:var(--gold)}
+h2{margin:0;font:800 20px/1.2 system-ui,sans-serif;letter-spacing:-.01em}
+p{margin:0}
+.mute{color:var(--mute)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(var(--surf),.6);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:14px 20px;font-weight:800;font-size:17px;background:linear-gradient(180deg,#ffe08a,#ffc23d);color:#1b1200;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:18px;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+#code{font:800 30px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seat{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:18px;text-align:left}
+.seat .dot,.pl .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.seat:disabled small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who{display:flex;align-items:center;gap:8px;font-weight:800}
+.who .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.tiny{font-size:13px}
+.status{border-radius:18px;padding:14px 16px;font-weight:800;font-size:19px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:center}
+.status.me-turn{background:linear-gradient(120deg,var(--a),var(--b));color:#0d0a26;border-color:transparent;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(var(--argb),.25)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative;min-height:56px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));font-weight:800;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere;transition:transform .15s,background .2s,opacity .2s}
+.tile.free.can{border-color:rgba(var(--argb),.7);box-shadow:inset 0 0 0 1px rgba(var(--argb),.4)}
+.tile.free.can:active{transform:scale(.96)}
+.tile.taken,.tile.found{background:color-mix(in srgb,var(--c) 22%,rgba(0,0,0,.35));border-color:color-mix(in srgb,var(--c) 60%,transparent);opacity:.85}
+.tile.mine{box-shadow:0 0 0 2px var(--c)}
+.tile.boom{background:linear-gradient(180deg,#5a1a10,#2a0805);border-color:#ff6b5a;color:#ffb1a5}
+.tile.wait{animation:pulse 1s infinite}
+.tile .by{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--c)}
+.tile.sent{transform:scale(.96);opacity:.6}
+.team{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.mi b{flex:1;min-width:0}
+.call{border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 12px;font-weight:800;font-size:14px}
+.call[aria-pressed="true"]{background:#fff;color:#1b1200;border-color:#fff}
+.pls{display:flex;flex-wrap:wrap;gap:6px}
+.pl{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.05);font-weight:700;font-size:14px}
+.pl.turn{background:rgba(var(--argb),.3)}
+.err{color:var(--bad);font-weight:700}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(var(--surf),.97);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;max-width:92vw;text-align:center;z-index:5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+'use strict';
+/* ---------- stato del telefono ---------- */
+const PREFIX='topthink-',ABC=/^[A-HJ-NP-Z2-9]{6}$/;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let token=lsGet('tt-phone-token');if(!token){token=Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('tt-phone-token',token)}
+const S={screen:'join',code:(location.hash.slice(1)||lsGet('tt-phone-code')||'').toUpperCase(),err:'',players:[],you:null,view:null,peer:null,conn:null,retryT:null,stop:false,lastTurn:false,sent:null};
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)}
+
+/* ---------- collegamento ---------- */
+function lib(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  return new Promise((ok,ko)=>{const srcs=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+    const t=i=>{if(i>=srcs.length)return ko(new Error('lib'));const sc=document.createElement('script');sc.src=srcs[i];sc.onload=()=>window.Peer?ok(window.Peer):t(i+1);sc.onerror=()=>{sc.remove();t(i+1)};document.head.appendChild(sc)};t(0)});
+}
+async function connect(){
+  clearTimeout(S.retryT);S.stop=false;
+  if(!ABC.test(S.code)){S.screen='join';S.err=S.code?'Il codice ha 6 caratteri (lettere e numeri).':'';return draw()}
+  lsSet('tt-phone-code',S.code);if(location.hash.slice(1)!==S.code)history.replaceState(null,'','#'+S.code);
+  S.screen=S.view?S.screen:'wait';S.err='';draw();
+  let P;try{P=await lib()}catch(e){S.screen='join';S.err='Non riesco a caricare il collegamento: controlla la connessione a internet.';return draw()}
+  if(!S.peer||S.peer.destroyed){S.peer=new P();S.peer.on('error',e=>{
+      if(e&&e.type==='peer-unavailable'){S.conn=null;if(S.view){retry();return}S.screen='join';S.err='Stanza non trovata: controlla il codice, o chiedi alla regia se la stanza è aperta.';draw()}
+      else if(e&&e.type!=='unavailable-id'){retry()}});
+    S.peer.on('disconnected',()=>{try{S.peer.reconnect()}catch(e){}});
+    await new Promise(r=>{if(S.peer.open)return r();S.peer.on('open',r)});}
+  const c=S.peer.connect(PREFIX+S.code,{reliable:true});S.conn=c;
+  c.on('open',()=>{if(S.conn!==c)return;S.heard=Date.now();c.send({t:'hello',token})});
+  c.on('data',m=>{if(S.conn===c)onMsg(m)});
+  c.on('close',()=>{if(S.conn!==c)return;S.conn=null;if(!S.stop)retry()});
+}
+function retry(){if(S.stop)return;S.lost=true;draw();clearTimeout(S.retryT);S.retryT=setTimeout(connect,2500)}
+function send(m){if(S.conn&&S.conn.open){S.conn.send(m);return true}toast('Collegamento perso: riprovo…');retry();return false}
+function onMsg(m){
+  if(!m||typeof m!=='object')return;
+  S.lost=false;S.heard=Date.now();
+  if(m.t==='pong')return;
+  if(m.t==='welcome'){S.players=m.players||[];S.you=m.you;S.screen=m.you==null?'seat':'game';draw();return}
+  if(m.t==='view'){const was=S.view;S.view=m.v;S.you=m.v.me;S.screen='game';S.sent=null;
+    const myTurn=m.v.turn===m.v.me&&m.v.phase==='draft'&&!m.v.intro;
+    if(myTurn&&!S.lastTurn){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
+    S.lastTurn=myTurn;draw();return}
+  if(m.t==='freed'){S.you=null;S.view=null;S.screen='seat';toast(m.msg||'Posto liberato.');send({t:'hello',token});return}
+  if(m.t==='denied'){
+    if(m.why==='chiusa'||m.why==='codice'){S.stop=true;S.view=null;S.screen='join';S.err=m.msg||'La stanza è chiusa.';draw();return}
+    if(m.why==='occupato'){S.screen='seat';S.err=m.msg;draw();return}
+    S.sent=null;toast(m.msg||'Non si può fare adesso.');draw();return}
+}
+/* battito: se il PC non risponde da 10 secondi (pagina ricaricata, rete caduta) si riconnette da solo */
+setInterval(()=>{if(!S.conn||!S.conn.open||S.stop)return;try{S.conn.send({t:'ping'})}catch(e){}
+  if(Date.now()-(S.heard||0)>10000){const c=S.conn;S.conn=null;try{c.close()}catch(e){}retry()}},4000);
+/* tenere lo schermo acceso durante la partita, se il telefono lo permette */
+let wake=null;async function keepAwake(){try{if(!wake&&navigator.wakeLock&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();if(S.screen!=='join'&&!S.conn)connect()}});
+
+/* ---------- disegno ---------- */
+function draw(){
+  const v=S.view;document.body.classList.toggle('bomb',!!(v&&v.mode==='bomb'));
+  if(S.screen==='join')return drawJoin();
+  if(S.screen==='wait')return app.innerHTML=`<h1>Top<i>Think</i> · BombPick</h1><div class="card" style="text-align:center"><div class="spin" aria-hidden="true"></div><p>Mi collego alla stanza <b>${esc(S.code)}</b>…</p></div>`;
+  if(S.screen==='seat')return drawSeat();
+  drawGame();
+}
+function drawJoin(){
+  app.innerHTML=`<h1>Top<i>Think</i> · BombPick</h1>
+    <form class="card" id="jf"><h2>Entra nella stanza</h2><p class="mute">Scrivi il codice che ti ha dato la regia.</p>
+      <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Codice stanza" value="${esc(S.code)}" placeholder="CODICE">
+      ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
+      <button class="btn" type="submit">Entra</button></form>`;
+  document.getElementById('jf').onsubmit=e=>{e.preventDefault();S.code=document.getElementById('code').value.trim().toUpperCase();if(S.peer){try{S.peer.destroy()}catch(x){}S.peer=null}connect()};
+}
+function drawSeat(){
+  app.innerHTML=`<h1>Top<i>Think</i> · BombPick</h1><div class="card"><h2>Chi sei?</h2><p class="mute">Tocca il tuo nome. Stanza <b>${esc(S.code)}</b></p>
+    ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
+    <div class="seats">${S.players.map((p,i)=>`<button class="seat" data-seat="${i}" style="--c:${esc(p.color)}" ${p.taken?'disabled':''}><span class="dot"></span><span>${esc(p.name)}${p.taken?'<small>già collegato</small>':''}</span></button>`).join('')}</div></div>`;
+  app.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{S.err='';send({t:'claim',pi:+b.dataset.seat})});
+}
+function statusOf(v){
+  const turnP=v.players[v.turn];
+  if(v.phase==='draft'&&v.intro)return ['Il round sta per iniziare: guarda lo schermo.',''];
+  if(v.phase==='draft'&&v.wait)return ['Si svela la scelta: guarda lo schermo!',''];
+  if(v.phase==='draft'&&v.turn===v.me)return [v.mode==='bomb'?'Tocca a te! Scopri una casella.':'Tocca a te! Scegli un nome.','me-turn'];
+  if(v.phase==='draft'&&turnP)return [`Sceglie ${turnP.name}`,''];
+  if(v.phase==='draft')return [v.mode==='bomb'?'Round finito: guarda lo schermo.':'Scelte finite: ora si svela la classifica.',''];
+  if(v.phase==='gameEnd')return ['Partita finita! Classifica sullo schermo.',''];
+  if(v.phase==='roundEnd')return ['Round finito: guarda lo schermo.',''];
+  return ['Si svela la classifica: guarda lo schermo!',''];
+}
+function drawGame(){
+  const v=S.view;if(!v){app.innerHTML='<div class="card"><div class="spin"></div></div>';return}
+  const me=v.players[v.me]||{name:'?',color:'#fff'};
+  if(v.phase==='idle'){app.innerHTML=`<div class="top"><div class="who" style="--c:${esc(me.color)}"><span class="dot"></span>${esc(me.name)}</div></div><div class="card" style="text-align:center"><h2>Sei dentro!</h2><p class="mute">Aspetta che la regia faccia partire la partita.</p></div>`;return}
+  keepAwake();
+  const [st,cls]=statusOf(v),myTurn=cls==='me-turn',mineSet=new Set(v.mine);
+  const tile=t=>{const own=t.by!=null?v.players[t.by]:null,can=myTurn&&t.state==='free'&&S.sent==null;
+    const lab=t.state==='boom'?'💥 ':t.state==='found'?'✓ ':t.state==='wait'?'⏳ ':'';
+    return `<button class="tile ${t.state}${can?' can':''}${mineSet.has(t.s)?' mine':''}${S.sent===t.s?' sent':''}" data-s="${t.s}" style="--c:${own?esc(own.color):'transparent'}" ${can?'':'aria-disabled="true"'} aria-label="${esc(t.name)}${own?', di '+esc(own.name):''}">${lab}${esc(t.name)}${own?`<span class="by">${esc(own.name)}</span>`:''}</button>`};
+  let extra='';
+  if(v.mode!=='bomb'&&v.mine.length){
+    const nm=s=>v.board[s]?v.board[s].name:'';
+    extra+=`<div class="card"><h2>La tua squadra</h2>${v.rules.callLast&&(v.canCall||v.call!=null)?`<p class="mute tiny">📣 Chiamata "${v.reverse?'Primo':'Ultimo'}!": ${v.canCall?`squadre complete, tocca il nome che secondo te finirà ${v.reverse?'primo':'ultimo'} (facoltativo, uno per round). Ritocca per togliere.`:'la tua chiamata è fatta.'}</p>`:''}
+      <div class="team">${v.mine.map(s=>`<div class="mi"><b>${esc(nm(s))}</b>${v.rules.callLast&&(v.canCall||v.call===s)?`<button class="call" data-call="${s}" aria-pressed="${v.call===s}" ${v.canCall?'':'disabled'}>📣 ${v.call===s?'Chiamato':'Chiama'}</button>`:''}</div>`).join('')}</div></div>`;
+    if(v.rules.guessPos&&(v.canGuess||v.guess)){
+      extra+=`<div class="card"><h2>🔮 Indovina la posizione</h2><p class="mute tiny">Segreta: la vede solo la regia. Esatta +5, sbagliata di uno +2.</p>
+        ${v.guess&&!v.canGuess?`<p>Hai detto <b>${esc(nm(v.guess.s))}</b> → <b>#${v.guess.pos}</b>.</p>`:`
+        <div class="row"><select id="g-sel" aria-label="Il tuo nome">${v.mine.map(s=>`<option value="${s}" ${v.guess&&v.guess.s===s?'selected':''}>${esc(nm(s))}</option>`).join('')}</select>
+        <input id="g-pos" type="number" inputmode="numeric" min="1" max="${v.n}" value="${v.guess?v.guess.pos:''}" placeholder="# (1–${v.n})" aria-label="Posizione" style="width:120px">
+        <button class="btn" id="g-send" type="button">${v.guess?'Aggiorna':'Invia'}</button></div>${v.guess?`<p class="mute tiny">Inviata: ${esc(nm(v.guess.s))} → #${v.guess.pos}</p>`:''}`}</div>`;
+    }
+  }
+  if(v.mode==='bomb'&&v.shield&&(v.shield.can||v.shield.on))extra+=`<div class="card"><button class="btn ${v.shield.on?'ghost':''}" id="shield" type="button">🛡 ${v.shield.on?'Scudo attivo: tocca per toglierlo':'Usa lo scudo per questa scelta'}</button><p class="mute tiny">Se prendi una bomba con lo scudo, invece di perdere punti ne guadagni. Una volta a partita.</p></div>`;
+  app.innerHTML=`<div class="top"><div class="who" style="--c:${esc(me.color)}"><span class="dot"></span>${esc(me.name)}</div><span class="mute tiny">Round ${v.round}/${v.of}${S.lost?' · riconnessione…':''}</span></div>
+    <h1 style="font-size:22px">${esc(v.title)}</h1>
+    <div class="status ${cls}" role="status">${esc(st)}</div>
+    <div class="grid">${v.board.map(tile).join('')}</div>
+    ${extra}
+    <div class="pls" aria-label="Giocatori">${v.players.map((p,i)=>`<span class="pl${i===v.turn?' turn':''}" style="--c:${esc(p.color)}"><span class="dot"></span>${esc(p.name)} · ${p.score}</span>`).join('')}</div>
+    <button class="btn ghost" id="swap" type="button" style="align-self:center;font-size:14px;padding:10px 16px">Non sei ${esc(me.name)}? Cambia</button>`;
+  app.querySelectorAll('.tile.can').forEach(b=>b.onclick=()=>{if(S.sent!=null)return;const s=+b.dataset.s;if(send({t:'act',a:'pick',s})){S.sent=s;draw();setTimeout(()=>{if(S.sent===s){S.sent=null;draw()}},4000)}});
+  app.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>send({t:'act',a:'call',s:+b.dataset.call}));
+  const gs=document.getElementById('g-send');if(gs)gs.onclick=()=>{const s=+document.getElementById('g-sel').value,pos=+document.getElementById('g-pos').value;
+    if(!(pos>=1&&pos<=v.n)){toast(`Scrivi una posizione da 1 a ${v.n}.`);return}send({t:'act',a:'guess',s,pos});toast('Previsione inviata 🔮')};
+  const sh=document.getElementById('shield');if(sh)sh.onclick=()=>send({t:'act',a:'shield'});
+  document.getElementById('swap').onclick=()=>{S.view=null;S.screen='seat';send({t:'leave'});};
+}
+draw();if(S.code)connect();
+</script>
+</body>
+</html>

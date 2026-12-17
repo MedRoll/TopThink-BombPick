@@ -480,7 +480,29 @@ h4.foldh{opacity:.85}
 .spot-bonus div{padding:8px 18px 7px;border-radius:999px;font:800 26px/1 var(--f-ui);color:#fff;background:rgba(0,0,0,.45);border:2px solid var(--pc);animation:sbIn .5s calc(var(--t,1s) + .3s) both}
 .spot-bonus div.ko{opacity:.85}
 @keyframes sbIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
-.team .ln .t .cl{font-size:.8em;margin-left:4px}
+.team .ln .t .cl{font-size:.62em;margin-left:8px;padding:.08em .5em;border-radius:999px;background:#fff;color:#1a0d00;font-weight:800;box-shadow:0 0 0 2px var(--pc);vertical-align:.15em;white-space:nowrap}
+.plate .gbtn{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:2px solid color-mix(in srgb,var(--pc) 70%,#fff);background:rgba(10,6,30,.75);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:3;opacity:.75;transition:opacity .15s,transform .15s}
+.plate .gbtn:hover,.plate .gbtn:focus-visible{opacity:1;transform:translateY(-50%) scale(1.1);outline:none;box-shadow:0 0 0 3px #fff}
+.plate .gbtn.on{opacity:1;background:var(--pc);box-shadow:0 0 14px var(--pc)}
+.team .ln .t .gs{font-size:.62em;margin-left:6px;padding:.08em .4em;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:0 0 0 2px var(--pc);vertical-align:.15em}
+.gpick{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,2,16,.72);backdrop-filter:blur(3px)}
+.gpbox{width:min(92%,760px);padding:26px 30px;border-radius:18px;background:linear-gradient(180deg,#1b1540,#0e0a26);border:3px solid var(--pc);box-shadow:0 0 40px color-mix(in srgb,var(--pc) 45%,transparent);color:#fff;text-align:center}
+.gpbox h3{margin:0 0 6px;font:800 34px/1.15 var(--f-display)}
+.gpbox p{margin:0 0 18px;font-size:20px;opacity:.85}
+.gpgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.gpgrid.big{grid-template-columns:repeat(10,1fr);gap:8px}
+.gpgrid button{height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:800 24px/1 var(--f-ui);cursor:pointer}
+.gpgrid button:hover,.gpgrid button:focus-visible{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 30%,transparent);outline:none}
+.gpgrid button.on{background:var(--pc);border-color:#fff;color:#0b0620}
+.gpfoot{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.gpx{padding:10px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 18px/1 var(--f-ui);cursor:pointer}
+.gpx:hover,.gpx:focus-visible{border-color:#fff;outline:none}
+.plate.callable{cursor:pointer;transition:transform .12s ease-out}
+.plate.callable:hover{transform:scale(1.03);z-index:2}
+.plate.callable:hover .in{filter:saturate(.7) brightness(.85)}
+.plate.called .in{filter:none}
+.plate.callable:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.plate.callable{transition:none}}
 .float.neg{color:#ff7a6a}
 .crow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.crow2>b{min-width:90px}
 .crow2 select{flex:1 1 180px;width:auto;min-width:0}.crow2 input[type=number]{flex:none;width:90px!important}
@@ -674,6 +696,11 @@ h4.foldh{opacity:.85}
   background:linear-gradient(180deg,#fff2a8,#ffcf3a 45%,#c78a00);border:3px solid #fff;border-radius:14px;padding:26px 46px;
   box-shadow:0 0 40px rgba(255,210,90,.8);animation:ctaIn .5s cubic-bezier(.2,1.5,.4,1) both}
 .cta button:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+/* chiamate aperte: il pulsante scende sul bordo del tabellone e lascia cliccabili i nomi */
+.ctalow{display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:6}
+.ctalow button{pointer-events:auto;font:italic 900 26px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:#1a0d00;cursor:pointer;
+  background:linear-gradient(180deg,#fff2a8,#ffcf3a 45%,#c78a00);border:3px solid #fff;border-radius:12px;padding:10px 30px;box-shadow:0 0 26px rgba(255,210,90,.7);animation:ctaIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.ctalow button:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
 @keyframes ctaIn{from{transform:scale(.4);opacity:0}}
 .result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   background:radial-gradient(ellipse at 50% 30%,#183080,#060004 70%);cursor:pointer;animation:fadeIn .4s both}
@@ -841,6 +868,40 @@ code{font:600 15px ui-monospace,Menlo,Consolas,monospace;background:#050b20;padd
 .sec h4 small{font:600 13px/1.2 var(--f-ui);letter-spacing:0;text-transform:none;margin-left:6px}
 .sec h4 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:#04102e;margin-right:9px;font-size:12px;letter-spacing:0;vertical-align:1px}
 .live-card{display:flex;flex-direction:column;gap:3px}
+.subseg{margin-top:-4px}
+.ondot,.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d6d;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #ff4d6d}
+.ldot{background:#61708f;box-shadow:none}.ldot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}.ldot.err{background:#ff6b5a}
+@media (prefers-reduced-motion:no-preference){.ondot{animation:onair 1.6s ease-in-out infinite}@keyframes onair{50%{opacity:.35}}}
+.livebox{display:flex;flex-direction:column;gap:12px}
+.liveh{display:flex;align-items:flex-start;gap:10px}.liveh .live-card{flex:1;min-width:0}
+.liveh .more{font-size:20px;line-height:1;padding:4px 12px}
+.livemenu{border:1px dashed rgba(var(--cyrgb),.35);border-radius:10px;padding:10px 12px;background:rgba(5,11,32,.6)}
+.teams{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(var(--cyrgb),.15);padding-top:10px}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
+.tname{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchips{display:flex;flex-wrap:wrap;gap:5px}
+.tchip{font:700 12px/1 var(--f-ui);padding:6px 9px;border-radius:7px;border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);background:rgba(255,255,255,.05);color:#e8eeff;cursor:pointer}
+.tchip:disabled{cursor:default;opacity:1}
+.tchip:not(:disabled):hover,.tchip:focus-visible{border-color:var(--pc);outline:none}
+.tchip.call{background:#fff;color:#1a0d00;border-color:#fff}
+.tchip.gs{box-shadow:inset 0 0 0 1px #b48cff}.tchip .tg{color:#c9b0ff;font-weight:800}.tchip.call .tg{color:#6b3fd4}
+.tchip.sel{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc)}
+.tmenu{margin:2px 0 6px 104px;padding:10px 12px;border-radius:10px;border:1px solid var(--pc);background:rgba(5,11,32,.75);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tmh{font-size:14px}
+.tpos{display:flex;flex-direction:column;gap:6px;width:100%}
+.tposg{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;width:100%}
+.tposg button{height:30px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;font:700 13px/1 var(--f-ui);cursor:pointer}
+.tposg button:hover,.tposg button:focus-visible{border-color:var(--pc);outline:none}.tposg button.on{background:var(--pc);color:#0b0620;border-color:#fff}
+.accs{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.acc{border:1px solid rgba(var(--cyrgb),.22);border-radius:10px;background:rgba(5,11,32,.55)}
+.acc.open{border-color:rgba(var(--cyrgb),.45)}
+.acch{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;color:#e8eeff;cursor:pointer;text-align:left}
+.acch:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
+.acct{font:800 13px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.accsum{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--muted);width:12px}
+.accb{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.warnc{color:var(--gold)}
 .live-card .eyebrow{font:800 12px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:#ff7a7a}
 .live-card .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #ff4d4d}
 .live-card .big{font:italic 900 26px/1.1 var(--f-display);text-transform:uppercase}
@@ -1111,6 +1172,24 @@ html[data-tt="notte"]{--cyan:#9fb3d9;--cyan-dim:rgba(159,179,217,.32);--cyrgb:15
 .thsw button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.12)}
 /* ---------- timer della scelta ---------- */
 #tmr{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:30;pointer-events:none}
+/* stanza online: QR sullo schermo (solo se la regia lo chiede) e sezione Telefoni in regia */
+#roomqr{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:31;pointer-events:none}
+#roomqr .rq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:36px;padding:32px 40px;border-radius:28px;background:rgba(6,12,32,.94);border:2px solid var(--cyan);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+#roomqr .rq .q{width:300px;height:300px;background:#fff;border-radius:14px;padding:14px;box-sizing:border-box}
+#roomqr .rq .q svg,#roomqr .rq .q img{width:100%;height:100%;display:block}
+#roomqr .rq b{display:block;font:900 30px/1.1 var(--f-display);color:#fff;margin-bottom:14px}
+#roomqr .rq .cd{font:900 64px/1 var(--f-display);letter-spacing:.12em;color:var(--gold)}
+#roomqr .rq small{display:block;margin-top:12px;font:700 20px/1.3 var(--f-ui);color:#b9c6e6;max-width:420px;word-break:break-all}
+.roombox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.roomcode{font:900 40px/1 var(--f-display);letter-spacing:.14em;color:var(--gold);padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(var(--cyrgb),.3);cursor:pointer;user-select:all;transition:filter .3s}
+.roomqr{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box;cursor:pointer;transition:filter .3s}
+.roomqr svg,.roomqr img{width:100%;height:100%;display:block}
+.roomcode.blur,.roomqr.blur{filter:blur(12px)}
+.roomcode.blur::after{content:""}
+.roomp{display:flex;align-items:center;gap:10px;margin:6px 0}
+.roomp .dot{width:10px;height:10px;border-radius:50%;background:#5c6680;flex:none}.roomp .dot.on{background:#2fe08a;box-shadow:0 0 8px #2fe08a}
+.roomp b{flex:1;min-width:0}
+.room-err{color:#ff9a8a;font-weight:700}
 #tmr[hidden]{display:none}
 #tmr .tm{position:absolute;top:120px;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 5px;border-radius:999px;background:rgba(0,0,0,.6);border:2px solid var(--pc,#fff);box-shadow:0 0 24px rgba(0,0,0,.5),0 0 18px var(--pc,#fff);color:#fff}
 #tmr svg{width:36px;height:36px;transform:rotate(-90deg)}
@@ -1476,6 +1555,7 @@ html.mode-bomb .intro,html.mode-bomb .result{background:radial-gradient(ellipse 
 <div id="gintro" hidden aria-hidden="true"></div>
 <div id="shoff" hidden aria-live="polite"></div>
 <div id="tmr" hidden aria-live="off"></div>
+<div id="roomqr" hidden></div>
 <button id="homebtn" type="button" aria-label="Schermata iniziale" title="Schermata iniziale">⌂</button>
 <button id="browsebtn" type="button" aria-label="Sfoglia le liste" title="Sfoglia le liste">📚</button>
 <button id="gear" type="button" aria-label="Apri pannello regia (Esc)" title="Regia (Esc)">⚙</button>
@@ -1604,7 +1684,7 @@ function toComma(text){
     const p=t.split('|').map(x=>x.trim());if(p.some(x=>x.includes(',')))return l;return joinEntry(p[0]||p[1]||'',p[0]?p[1]||'':'',p.slice(2).join(' ').trim())}).join('\n');
 }
 if(!IS_REGIA&&!store.commaV1){store.themes.forEach(t=>t.text=toComma(store.uniV1?t.text:addSampleUnis(t.text)));store.uniV1=true;store.commaV1=true;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
-function save(){if(IS_REGIA)return;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}broadcast()}
+function save(){if(IS_REGIA)return;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}broadcast();if(typeof roomSync==='function')roomSync()}
 const themeById=id=>store.themes.find(t=>t.id===id)||store.themes[0];
 function fitIds(ids,n){
   const out=(ids||[]).slice(0,n).map(id=>store.themes.some(t=>t.id===id)?id:store.themes[0].id);
@@ -1638,6 +1718,8 @@ const isJolly=(r,ci)=>r.jolly!=null&&r.jollyShown&&r.jolly===ci;
 /* chiamata "Ultimo!": esattamente ultimo +8, negli ultimi 3 +3, altrimenti −3 ("ultimo" = il nome che vale meno punti) */
 const CALL_PTS={exact:8,near:3,miss:-3},GUESS_PTS={exact:5,near:2};
 const callWord=r=>r.reverse?'Primo':'Ultimo';
+/* chiamata "Ultimo!": a squadre complete e prima di svelare, ogni giocatore può indicare un suo nome */
+const callOpen=(g,r)=>!!(g&&r&&r.mode!=='bomb'&&g.phase==='draft'&&!g.intro&&r.picks.length>=r.schedule.length);
 function callPts(r,ci){const L=r.chars.length;return ci===L-1?CALL_PTS.exact:ci>=L-3?CALL_PTS.near:CALL_PTS.miss}
 /* indovina la posizione: esatta +5, sbagliata di uno +2 (sulla posizione che si vede sul tabellone) */
 function guessPts(r,ci,pos){const d=Math.abs(dispRank(r,ci)-pos);return d===0?GUESS_PTS.exact:d===1?GUESS_PTS.near:0}
@@ -1990,7 +2072,7 @@ let suspT=null;
 /* finché "Giusta!" o "BOOM!" sono a schermo le caselle non si possono scegliere */
 let fxUntil=0,fxT=null;
 const fxOn=()=>Date.now()<fxUntil;
-function endFx(){fxUntil=0;if(fxT){clearTimeout(fxT);fxT=null}lastEvent=null;render()}
+function endFx(){fxUntil=0;if(fxT){clearTimeout(fxT);fxT=null}lastEvent=null;render();roomSync()}
 /* tensione crescente: più bombe restano tra le caselle coperte, più lo sfondo pulsa di rosso e il battito accelera */
 function tensionLevel(g,r){
   if(!g||!r||r.mode!=='bomb'||g.phase!=='draft'||g.intro||!store.settings.bombTension||bOver(r))return 0;
@@ -2047,7 +2129,7 @@ function finishPick(ci,pi,cont){
   const g=G(),r=R(),boom=!!r.bomb[ci],sh=r.shield===pi;
   if(sh){g.shieldUsed=g.shieldUsed||[];g.shieldUsed[pi]=true;r.shield=null}
   r.picks.push(sh?{ci,pi,sh:true}:{ci,pi});lastEvent={type:'bpick',ci,pi,boom,sh,gold:r.gold===ci,cont:!!cont};
-  if(fxT)clearTimeout(fxT);const dur=boom?(cont?2750:3100):2200;fxUntil=Date.now()+dur;fxT=setTimeout(()=>{fxT=null;fxUntil=0;render()},dur);
+  if(fxT)clearTimeout(fxT);const dur=boom?(cont?2750:3100):2200;fxUntil=Date.now()+dur;fxT=setTimeout(()=>{fxT=null;fxUntil=0;render();roomSync()},dur);
   if(boom){if(cont)SFX.boomNow();else SFX.boom();if(sh)setTimeout(()=>SFX.shield(true),cont?800:1250)}else{SFX.good();if(r.gold===ci)setTimeout(()=>SFX.gold(),180)}
   if(bOver(r))setTimeout(()=>SFX.done(),boom?1100:300);
   /* appena restano 5 pick giuste gli scudi si spengono: avviso veloce dopo l'effetto della scelta */
@@ -2315,6 +2397,7 @@ function render(){
   try{applyTheme()}catch(e){}
   try{const g0=G();if(!IS_REGIA&&g0&&store.settings.charImgs){const r0=R();if(r0)ensureImgs(r0.themeId,r0.mode==='bomb'?r0.chars.map((c,i)=>({full:c,uni:r0.unis[i]||''})):null)}}catch(e){}
   if(IS_REGIA)return;
+  try{roomStageQR()}catch(e){}
   const g=G();if(!g){stage.innerHTML='';setTension(0);return}
   setLayout(g.mode==='bomb');
   setTension(tensionLevel(g,R()));
@@ -2358,7 +2441,7 @@ function statusHTML(g,r){
   else if(g.phase==='draft'){
     if(cp>=0){const p=g.players[cp],n=inARow(r,cp);
       inner=`${rd}Sceglie <b style="--pc:${p.color}">${esc(p.name)}</b>${n>1?`<span class="dot"></span>${n} scelte di fila`:''}`;
-    }else inner=`${rd}Squadre complete${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
+    }else inner=`${rd}${callOpen(g,r)?'Chiamate 📣 e previsioni 🔮 aperte':'Squadre complete'}${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
   }else if(g.phase==='reveal'){
     if(r.revealed<L)inner=`${rd}Classifica · posizione <b>${dispRank(r,L-r.revealed-1)}</b>`;
     else if(r.jolly!=null&&!r.jollyShown)inner=`${rd}Classifica completa · manca il jolly`;
@@ -2370,7 +2453,7 @@ function statusHTML(g,r){
 }
 
 function boardHTML(g,r,ev,eg){
-  let inner='<div class="emblem"></div>';
+  let inner='<div class="emblem"></div>',after='';
   if(r.mode==='bomb'){
     if(g.intro)inner+=introHTML(g,r);
     else{
@@ -2386,7 +2469,8 @@ function boardHTML(g,r,ev,eg){
   if(g.phase==='draft'){
     if(g.intro)inner+=introHTML(g,r);
     else inner+=draftBoard(g,r,ev);
-    if(!g.intro&&r.picks.length===r.schedule.length)inner+=`<div class="cta"><button type="button" data-adv>Svela la classifica</button></div>`;
+    if(!g.intro&&r.picks.length===r.schedule.length){if(callOpen(g,r)){if(gPick==null)after=`<div class="abs ctalow" style="${px(CX,BOARD_Y+BH()-24,CW,48)}"><button type="button" data-adv>Svela la classifica</button></div>`}
+      else inner+=`<div class="cta"><button type="button" data-adv>Svela la classifica</button></div>`}
   }else{
     const pod=podiumOn(g,r);
     inner+=rankBoard(g,r,ev,eg)+(pod?podiumHTML(g,r,eg):'');
@@ -2398,7 +2482,7 @@ function boardHTML(g,r,ev,eg){
   }
   const cp=curPicker(g,r),hov=store.settings.hoverShow&&g.phase==='draft'&&cp>=0;
   const pod=g.phase==='reveal'&&podiumOn(g,r);
-  return `<div class="abs board${hov?' hovfx':''}${g.recap?' recap':''}${pod?' pod':''}${trNow?' tr':''}" style="${px(CX,BOARD_Y,CW,BH())}${hov?`;--tc:${g.players[cp].color}`:''}" data-board>${inner}</div>`;
+  return `<div class="abs board${hov?' hovfx':''}${g.recap?' recap':''}${pod?' pod':''}${trNow?' tr':''}" style="${px(CX,BOARD_Y,CW,BH())}${hov?`;--tc:${g.players[cp].color}`:''}" data-board>${inner}</div>${after}`;
 }
 
 function grid(L){
@@ -2408,18 +2492,32 @@ function grid(L){
 }
 const short=(s,n=12)=>s.length>n?s.slice(0,n-1)+'…':s;
 
+/* griglia "Indovina la posizione" aperta dal pulsante 🔮 di un nome (solo sullo schermo di gioco) */
+let gPick=null;
+function gPickHTML(g,r,ci,pi){
+  const L=r.chars.length,p=g.players[pi],x=(r.guesses||[])[pi],cur=x&&x.ci===ci?x.pos:null,other=x&&x.ci!==ci?x:null;
+  return `<div class="gpick" role="dialog" aria-label="Indovina la posizione" style="--pc:${p.color}">
+    <div class="gpbox"><h3>🔮 Dove finirà <b>${esc(r.chars[ci])}</b>?</h3>
+    <p><span style="color:${p.color}">${esc(p.name)}</span> · esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}${other?` · sostituisce ${esc(shortOf(r,other.ci))}`:''}</p>
+    <div class="gpgrid${L>20?' big':''}">${range(L).map(k=>`<button type="button" data-gpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>
+    <div class="gpfoot">${cur?'<button type="button" class="gpx" data-gclear>Togli previsione</button>':''}<button type="button" class="gpx" data-gclose>Chiudi</button></div></div></div>`;
+}
 function draftBoard(g,r,ev){
-  const L=r.chars.length,gr=grid(L),own=ownerMap(r),canPick=r.picks.length<r.schedule.length;
+  const L=r.chars.length,gr=grid(L),own=ownerMap(r),canPick=r.picks.length<r.schedule.length,canCall=callOpen(g,r)&&!busy;
   const cp=curPicker(g,r),who=cp>=0?esc(short(g.players[cp].name)):'';
   let out='';
   r.board.forEach((ci,s)=>{
     const {x,y}=gr.pos(s),name=r.chars[ci],o=own[ci],taken=o!=null;
     const fp=fitPlate(name,gr.colW-64,gr.ph-10,gr.cols===3?20:28);
     const just=ev&&((ev.type==='pick'&&ev.ci===ci)||(ev.type==='swap'&&(ev.a===ci||ev.b===ci)));
-    out+=`<div class="plate${taken?' taken':''}${just?' just':''}${!taken&&canPick?' pickable':''}" ${!taken&&canPick?`data-pick="${ci}" data-who="${who}" role="button" aria-label="Scegli ${esc(name)}"`:''} style="${px(x,y,gr.colW,gr.ph)}">
+    const callMe=taken&&canCall,called=!!(taken&&r.calls&&r.calls[o]===ci);
+    const gsOn=callMe&&r.guesses&&r.guesses[o]&&r.guesses[o].ci===ci;
+    out+=`<div class="plate${taken?' taken':''}${just?' just':''}${!taken&&canPick?' pickable':''}${callMe?' callable':''}${called?' called':''}" ${!taken&&canPick?`data-pick="${ci}" data-who="${who}" role="button" aria-label="Scegli ${esc(name)}"`:''}${callMe?`data-callpick="${o}" data-ci="${ci}" role="button" tabindex="0" aria-pressed="${called}" aria-label="${called?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}: ${esc(name)} (${esc(g.players[o].name)})"`:''} style="${px(x,y,gr.colW,gr.ph)}">
       <div class="shape"><div class="in">${nmSpan(name,fp)}</div></div>
-      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}</div>`;
+      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}${callMe?`<button type="button" class="gbtn${gsOn?' on':''}" data-gopen="${ci}" style="--pc:${g.players[o].color}" aria-label="Indovina la posizione di ${esc(name)} (${esc(g.players[o].name)})" title="Indovina la posizione">🔮</button>`:''}</div>`;
   });
+  if(canCall&&gPick!=null&&own[gPick]!=null)out+=gPickHTML(g,r,gPick,own[gPick]);
+  else gPick=null;
   return out;
 }
 
@@ -2851,7 +2949,7 @@ function playersHTML(g,r,ev,eg){
           const jlNow=eg&&eg.kind==='jolly'&&eg.ci===q.ci;
           const isJust=eg&&q.ci===eg.ci,isPick=ev&&((ev.type==='pick'&&ev.ci===q.ci)||(ev.type==='swap'&&(ev.a===q.ci||ev.b===q.ci)));
           const f=fit(nm.length+2,tw-(rev?96:40),fs,.5);
-          const cl=r.calls&&r.calls[i]===q.ci?'<span class="cl" title="Chiamata">📣</span>':'';
+          const gx=(r.guesses||[])[i],cl=(r.calls&&r.calls[i]===q.ci?`<span class="cl" title="Chiamata: ${callWord(r).toLowerCase()}">📣 ${callWord(r)}?</span>`:'')+(gx&&gx.ci===q.ci&&!rev?'<span class="gs" title="Posizione prevista: si scopre alla rivelazione">🔮</span>':'');
           lines+=`<div class="ln${isJust?' just':''}${isPick?' picked':''}" style="height:${lh}px;font-size:${f}px"><span class="t">– ${esc(nm)}${cl}</span>${rev?(jlNow?`<span class="p swold">+${L-rank+1}</span><span class="p x2 swnew">★ +${pv}</span>`:`<span class="p${jl?' x2':''}">${jl?'★ ':''}+${pv}</span>`):''}</div>`;
         }
         return `<div class="abs panel team pc${lit(i)}"${litAttr(i)} style="${px(tx,ty,tw,th)};--pc:${p.color}">${lines}</div>`;
@@ -3079,13 +3177,13 @@ const CMD={
     store.setup[k]=!!v;const g=G();if(g&&g.phase!=='gameEnd'&&g.mode!=='bomb')g[k]=!!v;save();render();
   },
   setCall:(pi,ci)=>{
-    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!g.callLast||g.phase!=='draft')return;
+    const g=G(),r=R();if(!callOpen(g,r))return;
     if(ci!=null&&!r.picks.some(q=>q.pi===pi&&q.ci===ci))return;
     pushHist();r.calls=r.calls||[];r.calls[pi]=(ci==null||r.calls[pi]===ci)?null:ci;save();render();
     if(r.calls[pi]!=null)toast(`📣 ${g.players[pi].name} chiama ${callWord(r).toLowerCase()}: ${r.chars[ci]}`);
   },
   setGuess:(pi,ci,pos)=>{
-    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!g.guessPos||!['draft','reveal'].includes(g.phase))return;
+    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!['draft','reveal'].includes(g.phase)||g.intro||r.picks.length<r.schedule.length)return;
     const L=r.chars.length;r.guesses=r.guesses||[];
     const old=r.guesses[pi];if(old&&old.ci>=L-r.revealed)return; /* già svelato: non si cambia più */
     if(ci==null||!pos){pushHist();r.guesses[pi]=null;save();render();return}
@@ -3218,9 +3316,182 @@ function run(name,...args){
 /* ================= collegamento tra le due finestre ================= */
 let regiaWin=null,lastBeat=0,lastPong=0,remote={histLen:0,busy:false,audioOk:true,got:false};
 const regiaLinked=()=>!!regiaWin&&!regiaWin.closed&&Date.now()-lastBeat<4500;
+/* ===================== STANZA ONLINE: i giocatori scelgono dal telefono (gioca.html) =====================
+   La finestra di gioco apre una stanza PeerJS "topthink-<codice>". Ogni telefono si presenta con un token
+   salvato sul telefono, prende il posto di un giocatore e manda azioni; qui si controllano con le regole del gioco.
+   Al telefono arriva solo una vista personale: niente ordine della classifica, bombe nascoste o previsioni altrui. */
+const ROOM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_PREFIX='topthink-';
+const ROOM={open:false,code:'',locked:false,peer:null,peers:new Map(),seats:{},status:'',err:'',retry:0,retryMs:3000,freed:new Map()};
+const roomGenCode=()=>Array.from({length:6},()=>ROOM_ABC[Math.floor(Math.random()*ROOM_ABC.length)]).join('');
+function roomSaveCfg(){const S=store.settings;S.roomOn=ROOM.open;S.roomCode=ROOM.code;S.roomLocked=ROOM.locked;S.roomSeats=ROOM.seats;save();roomStageQR()}
+function roomLib(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  return new Promise((ok,ko)=>{
+    const srcs=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+    const tryN=i=>{if(i>=srcs.length)return ko(new Error('Non riesco a caricare PeerJS: serve internet.'));
+      const sc=document.createElement('script');sc.src=srcs[i];sc.onload=()=>window.Peer?ok(window.Peer):tryN(i+1);sc.onerror=()=>{sc.remove();tryN(i+1)};document.head.appendChild(sc)};
+    tryN(0);
+  });
+}
+async function roomOpen(code,again){
+  if(IS_REGIA)return;
+  if(!again)ROOM.retry=0;
+  if(ROOM.peer){try{ROOM.peer.destroy()}catch(e){}ROOM.peer=null}
+  ROOM.code=code||ROOM.code||store.settings.roomCode||roomGenCode();ROOM.open=true;ROOM.err='';ROOM.status='Apro la stanza…';
+  ROOM.locked=!!store.settings.roomLocked;ROOM.seats=Object.assign({},store.settings.roomSeats||{});
+  roomSaveCfg();refreshRegia();
+  let P;try{P=await roomLib()}catch(e){ROOM.err=e.message;ROOM.status='';refreshRegia();return}
+  const peer=new P(ROOM_PREFIX+ROOM.code);ROOM.peer=peer;
+  peer.on('open',()=>{if(ROOM.peer!==peer)return;ROOM.retry=0;ROOM.status='Stanza aperta';ROOM.err='';refreshRegia();broadcast()});
+  peer.on('connection',c=>roomAttach(c));
+  peer.on('error',e=>{if(ROOM.peer!==peer)return;
+    /* dopo una ricarica il server tiene il vecchio codice ancora per qualche secondo: riprova per circa un minuto */
+    if(e&&e.type==='unavailable-id'&&ROOM.retry<20){ROOM.retry++;ROOM.status='Riapro la stanza… (il codice si libera tra poco)';refreshRegia();
+      setTimeout(()=>{if(ROOM.open&&ROOM.peer===peer)roomOpen(ROOM.code,true)},ROOM.retryMs);return}
+    ROOM.err=e&&e.type==='unavailable-id'?'Questo codice è già in uso (forse la stanza è aperta in un\'altra finestra). Chiudila o usa "Nuovo codice".':'Problema di collegamento: '+((e&&(e.type||e.message))||'sconosciuto');refreshRegia()});
+  peer.on('disconnected',()=>{if(ROOM.peer===peer&&ROOM.open)try{peer.reconnect()}catch(e){}});
+}
+function roomClose(){
+  ROOM.peers.forEach(x=>{try{x.conn.send({t:'denied',why:'chiusa',msg:'La stanza è stata chiusa.'});x.conn.close()}catch(e){}});
+  ROOM.peers.clear();if(ROOM.peer){try{ROOM.peer.destroy()}catch(e){}ROOM.peer=null}
+  ROOM.open=false;ROOM.status='';ROOM.err='';roomSaveCfg();refreshRegia();
+}
+function roomNewCode(){
+  ROOM.peers.forEach(x=>{try{x.conn.send({t:'denied',why:'codice',msg:'La stanza ha cambiato codice: chiedi quello nuovo.'});x.conn.close()}catch(e){}});
+  ROOM.peers.clear();ROOM.seats={};store.settings.roomSeats={};roomOpen(roomGenCode());
+}
+function roomLock(v){ROOM.locked=!!v;roomSaveCfg();refreshRegia()}
+function roomFree(pi){
+  Object.keys(ROOM.seats).forEach(tk=>{if(ROOM.seats[tk]===pi)delete ROOM.seats[tk]});
+  ROOM.peers.forEach(x=>{if(x.pi===pi){x.pi=null;if(x.token)ROOM.freed.set(x.token,{pi,t:Date.now()});try{x.conn.send({t:'freed',msg:'Il tuo posto è stato liberato dalla regia.'})}catch(e){}roomWelcome(x)}});
+  roomSaveCfg();roomSeatsChanged();refreshRegia();
+}
+function roomAttach(conn){
+  const id=conn.peer+'#'+Math.random().toString(36).slice(2,7),x={id,conn,token:null,pi:null};
+  ROOM.peers.set(id,x);
+  conn.on('data',m=>{try{roomHandle(id,m)}catch(e){console.warn(e)}});
+  conn.on('close',()=>{const x=ROOM.peers.get(id);ROOM.peers.delete(id);if(x&&x.pi!=null)roomSeatsChanged();refreshRegia();broadcast()});
+  conn.on('error',()=>{});
+}
+const roomPlayers=()=>{const g=G();return (g?g.players.map(p=>({name:p.name,color:p.color})):store.setup.players.map((n,i)=>({name:String(n||'').trim()||`Giocatore ${i+1}`,color:playerColor(String(n).trim(),i)})))};
+const seatOnline=pi=>[...ROOM.peers.values()].some(x=>x.pi===pi&&x.conn.open!==false);
+function roomWelcome(x){
+  x.conn.send({t:'welcome',you:x.pi,locked:ROOM.locked,players:roomPlayers().map((p,i)=>({name:p.name,color:p.color,taken:seatOnline(i)&&x.pi!==i}))});
+  if(x.pi!=null)x.conn.send({t:'view',v:phoneView(x.pi)});
+}
+/* chi sta ancora scegliendo il nome vede subito i posti che si liberano o si occupano */
+function roomSeatsChanged(){ROOM.peers.forEach(y=>{if(y.pi==null&&y.token)try{roomWelcome(y)}catch(e){}})}
+function roomDeny(x,why,msg,close){try{x.conn.send({t:'denied',why,msg})}catch(e){}if(close)try{x.conn.close()}catch(e){}}
+function roomHandle(id,m){
+  const x=ROOM.peers.get(id);if(!x||!m||typeof m!=='object')return;
+  if(m.t==='hello'){
+    x.token=String(m.token||'').slice(0,64);
+    const seat=ROOM.seats[x.token];
+    if(seat!=null&&seat<roomPlayers().length){
+      ROOM.peers.forEach((y,k)=>{if(k!==id&&y.token===x.token){try{y.conn.close()}catch(e){}ROOM.peers.delete(k)}});
+      x.pi=seat;roomWelcome(x);refreshRegia();return}
+    if(ROOM.locked)return roomDeny(x,'chiusa','La stanza è chiusa: chiedi alla regia di riaprire gli ingressi.',true);
+    roomWelcome(x);return;
+  }
+  if(!x.token)return;
+  if(m.t==='ping'){try{x.conn.send({t:'pong'})}catch(e){}return}
+  if(m.t==='leave'){Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});x.pi=null;roomSaveCfg();roomWelcome(x);roomSeatsChanged();refreshRegia();return}
+  if(m.t==='claim'){
+    const pi=+m.pi,n=roomPlayers().length;if(!(pi>=0&&pi<n))return;
+    if(ROOM.locked&&ROOM.seats[x.token]==null)return roomDeny(x,'chiusa','La stanza è chiusa.',true);
+    const holder=Object.keys(ROOM.seats).find(tk=>ROOM.seats[tk]===pi&&tk!==x.token);
+    if(holder&&[...ROOM.peers.values()].some(y=>y.token===holder))return roomDeny(x,'occupato',`${roomPlayers()[pi].name} è già collegato da un altro telefono. Se sei tu, chiedi alla regia di liberare il posto.`);
+    const fr=ROOM.freed.get(x.token);
+    if(fr&&fr.pi===pi&&Date.now()-fr.t<20000)return roomDeny(x,'occupato',`La regia ha appena liberato il posto di ${roomPlayers()[pi].name}: lascialo a chi lo aspetta.`);
+    if(holder)delete ROOM.seats[holder];
+    Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});
+    ROOM.seats[x.token]=pi;x.pi=pi;roomSaveCfg();roomWelcome(x);roomSeatsChanged();refreshRegia();
+    toast(`📱 ${roomPlayers()[pi].name} si è collegato dal telefono.`);return;
+  }
+  if(m.t==='act'){
+    const g=G(),r=R(),pi=x.pi;if(pi==null||!g||!r)return;
+    const s=m.s==null?null:+m.s,ci=s!=null&&s>=0&&s<r.board.length?r.board[s]:null;
+    const before=JSON.stringify(r);
+    if(m.a==='pick'){
+      if(curPicker(g,r)!==pi)return roomDeny(x,'turno','Non è il tuo turno.');
+      if(ci==null)return;CMD.pick(ci);
+    }else if(m.a==='call'){CMD.setCall(pi,ci)}
+    else if(m.a==='guess'){CMD.setGuess(pi,ci,+m.pos||0)}
+    else if(m.a==='shield'){if(r.mode!=='bomb'||curPicker(g,r)!==pi)return roomDeny(x,'turno','Lo scudo si usa nel tuo turno.');CMD.shield()}
+    if(JSON.stringify(R())===before&&m.a!=='guess')roomDeny(x,'no','Non si può fare adesso.');
+    refreshRegia();roomSyncNow();
+  }
+}
+/* vista personale per il telefono del giocatore pi */
+function phoneView(pi){
+  const g=G(),r=R(),ps=roomPlayers();
+  if(!g||!r)return {phase:'idle',me:pi,players:ps.map(p=>({name:p.name,color:p.color,score:0}))};
+  /* mentre una scelta si svela (suspense, "Giusta!", "BOOM!") il PC non accetta scelte: nessuno ha il turno */
+  const wait=!!(r.pending||fxOn())&&g.phase==='draft',{tot}=standings(),turn=wait?-1:curPicker(g,r),slot=ci=>r.board.indexOf(ci),bomb=r.mode==='bomb';
+  const pend=r.pending?r.pending.ci:null;
+  const board=r.board.map((ci,s)=>{const q=r.picks.find(p=>p.ci===ci);
+    const state=q?(bomb?(r.bomb[ci]?'boom':'found'):'taken'):ci===pend?'wait':'free';
+    return {s,name:r.chars[ci],state,by:q?q.pi:ci===pend?r.pending.pi:null}});
+  const mine=r.picks.filter(q=>q.pi===pi).map(q=>slot(q.ci));
+  const L=r.chars.length,done=!bomb&&r.picks.length>=r.schedule.length;
+  const myG=(r.guesses||[])[pi],gLocked=myG&&myG.ci>=L-r.revealed;
+  const v={mode:bomb?'bomb':'classic',phase:g.phase,intro:!!g.intro,round:g.cur+1,of:g.numRounds,title:r.title,n:L,reverse:!!r.reverse,
+    turn,wait,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
+    rules:{callLast:!bomb,guessPos:!bomb},
+    call:(r.calls||[])[pi]!=null?slot(r.calls[pi]):null,
+    guess:myG?{s:slot(myG.ci),pos:myG.pos,locked:!!gLocked}:null,
+    canCall:callOpen(g,r)&&mine.length>0,
+    canGuess:!bomb&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
+  if(bomb)v.shield={can:turn===pi&&shieldOk(g,r,pi),on:r.shield===pi,used:!!(g.shieldUsed||[])[pi]};
+  return v;
+}
+let roomSyncT=null;
+function roomSyncNow(){
+  if(roomSyncT){clearTimeout(roomSyncT);roomSyncT=null}
+  if(!ROOM.open)return;
+  ROOM.peers.forEach(x=>{if(x.pi!=null)try{x.conn.send({t:'view',v:phoneView(x.pi)})}catch(e){}});
+}
+function roomSync(){if(IS_REGIA||!ROOM.open||roomSyncT)return;roomSyncT=setTimeout(roomSyncNow,150)}
+/* indirizzo della pagina per il telefono, accanto al gioco */
+const roomUrl=code=>location.href.split('#')[0].replace(/[^\/]*$/,'')+'gioca.html#'+code;
+function roomSummary(){return {open:ROOM.open,code:ROOM.code,locked:ROOM.locked,status:ROOM.status,err:ROOM.err,online:[...ROOM.peers.values()].filter(x=>x.pi!=null).map(x=>x.pi),seated:[...new Set(Object.values(ROOM.seats))],file:location.protocol==='file:'}}
+const roomInfo=()=>IS_REGIA?((remote&&remote.room)||{open:false}):roomSummary();
+let qrLib=null;
+function qrSvg(text){
+  if(!window.qrcode){if(!qrLib){qrLib=new Promise(ok=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=()=>{ok();refreshRegia();if(IS_REGIA)renderRegia();roomStageQR()};sc.onerror=()=>ok();document.head.appendChild(sc)})}return ''}
+  try{const q=window.qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}
+}
+/* QR sullo schermo di gioco: solo se la regia ha acceso "Mostra QR sullo schermo" */
+function roomStageQR(){
+  const el=document.getElementById('roomqr');if(!el||IS_REGIA)return;
+  const on=ROOM.open&&!!store.settings.roomQrStage;
+  if(!on){if(!el.hidden){el.hidden=true;el.innerHTML=''}return}
+  const u=roomUrl(ROOM.code);
+  el.innerHTML=`<div class="rq"><div class="q">${qrSvg(u)}</div><div><b>Entra dal telefono</b><div class="cd">${esc(ROOM.code)}</div><small>${esc(u)}</small></div></div>`;el.hidden=false;
+}
+let roomPeekUntil=0,roomPeekT=null,confirmRoomNew=0;
+function roomHTML(){
+  const R0=roomInfo(),peek=roomPeekUntil>Date.now(),pls=roomPlayers();
+  if(!R0.open)return `<div class="sec"><h4>📱 Telefoni</h4><p class="note">Apri la stanza e i giocatori scelgono dal proprio telefono, entrando con un codice. Il gioco funziona lo stesso anche senza.</p>
+    <div class="btns"><button class="btn pri" data-act="roomOpen">📱 Apri la stanza</button></div></div>`;
+  const u=roomUrl(R0.code);
+  return `<div class="sec"><h4>📱 Telefoni <small class="note">${R0.err?'':esc(R0.status||'')}</small></h4>
+    ${R0.err?`<p class="note room-err" role="alert">${esc(R0.err)}</p>`:''}
+    ${R0.file?`<p class="note room-err">Per far entrare i telefoni apri il gioco dal sito GitHub, non dal file sul computer.</p>`:''}
+    <div class="roombox"><button type="button" class="roomcode${peek?'':' blur'}" data-act="roomPeek" title="${peek?'Visibile per pochi secondi':'Tocca per vedere'}" aria-label="Codice stanza${peek?' '+R0.code:', nascosto: tocca per vedere'}">${esc(R0.code)}</button>
+      <div class="roomqr${peek?'':' blur'}" data-act="roomPeek" role="button" tabindex="0" aria-label="QR della stanza">${qrSvg(u)}</div>
+      <p class="note" style="flex:1;min-width:180px">${peek?`I giocatori aprono <b>${esc(u)}</b> o inquadrano il QR.`:'Codice e QR sono nascosti per non mostrarli in live: tocca per vederli 15 secondi.'}</p></div>
+    <label class="chk"><input type="checkbox" id="room-lock" ${R0.locked?'checked':''}><span>Chiudi gli ingressi<br><small class="note">Entra solo chi ha già un posto (anche se gli cade la connessione).</small></span></label>
+    <label class="chk"><input type="checkbox" id="room-stage" ${store.settings.roomQrStage?'checked':''}><span>Mostra QR sullo schermo<br><small class="note">Attenzione: in live lo vedono tutti.</small></span></label>
+    ${pls.map((p,i)=>{const on=(R0.online||[]).includes(i),seat=(R0.seated||[]).includes(i);return `<div class="roomp"><span class="dot${on?' on':''}"></span><b style="color:${p.color}">${esc(p.name)}</b><small class="note">${on?'collegato':seat?'scollegato':'nessun telefono'}</small>${seat||on?`<button class="btn sm" data-act="roomFree" data-i="${i}">Libera posto</button>`:''}</div>`}).join('')}
+    <div class="btns"><button class="btn sm" data-act="roomNewCode">${confirmRoomNew>Date.now()?'Confermi? Escono tutti':'🔄 Nuovo codice'}</button><button class="btn sm" data-act="roomClose">Chiudi la stanza</button></div></div>`;
+}
+Object.assign(CMD,{roomOpen:()=>roomOpen(),roomClose:()=>roomClose(),roomNewCode:()=>roomNewCode(),roomLock:v=>roomLock(v),roomFree:pi=>roomFree(+pi),roomStage:v=>{store.settings.roomQrStage=!!v;save();roomStageQR()}});
+if(!IS_REGIA&&store.settings.roomOn&&store.settings.roomCode)setTimeout(()=>roomOpen(store.settings.roomCode),300);
+
 function broadcast(){
   if(IS_REGIA||!regiaWin)return;
-  try{regiaWin.postMessage({app:APP,tt:'state',store,histLen:hist.length,busy,audioOk:audioOk()},'*')}catch(e){regiaWin=null}
+  try{regiaWin.postMessage({app:APP,tt:'state',store,histLen:hist.length,busy,audioOk:audioOk(),room:roomSummary()},'*')}catch(e){regiaWin=null}
 }
 function openPopout(){
   const url=location.href.split('#')[0]+'#regia';
@@ -3239,7 +3510,7 @@ addEventListener('message',e=>{
     if(d.tt==='cmd'&&CMD[d.name]){CMD[d.name](...(d.args||[]));broadcast();refreshRegia()}
   }else{
     if(d.tt==='state'){
-      store=d.store;remote={histLen:d.histLen,busy:d.busy,audioOk:d.audioOk,got:true};lastPong=Date.now();
+      store=d.store;remote={histLen:d.histLen,busy:d.busy,audioOk:d.audioOk,got:true,room:d.room||null};lastPong=Date.now();
       renderLive();if(!drawerEditing())renderRegia();
       if(browseOn&&!BR.busy&&!BR.sel&&BR.tab==='mine')brPaintGrid();
     }else if(d.tt==='pong'){lastPong=Date.now();if(remote.audioOk!==d.audioOk){remote.audioOk=d.audioOk;renderLive()}else updatePill()}
@@ -3252,7 +3523,7 @@ function scale(){
   if(IS_REGIA){const b=document.getElementById('browse');if(b&&browseOn){const w=innerWidth,h=innerHeight,k=Math.min(w/W,h/H);b.style.transform=`translate(${(w-W*k)/2}px,${(h-H*k)/2}px) scale(${k})`}return}
   const w=innerWidth,h=innerHeight,s=Math.min(w/W,h/H);
   stage.style.transform=`translate(${(w-W*s)/2}px,${(h-H*s)/2}px) scale(${s})`;
-  ['home','browse','gintro','shoff','tmr'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.transform=stage.style.transform});
+  ['home','browse','gintro','shoff','tmr','roomqr'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.transform=stage.style.transform});
 }
 addEventListener('resize',scale);
 
@@ -3261,6 +3532,11 @@ stage.addEventListener('click',e=>{
   const pv=e.target.closest('[data-peek]');if(pv){run('peek',pv.dataset.peek==='1');return}
   if(e.target.closest('[data-shield]')){run('shield');return}
   const pk=e.target.closest('[data-pick]');if(pk){run('pick',+pk.dataset.pick);return}
+  const go=e.target.closest('[data-gopen]');if(go){gPick=+go.dataset.gopen;render();return}
+  const gp=e.target.closest('[data-gpos]');if(gp&&gPick!=null){const own=ownerMap(R())[gPick],ci=gPick;gPick=null;if(own!=null)run('setGuess',own,ci,+gp.dataset.gpos);else render();return}
+  if(e.target.closest('[data-gclear]')&&gPick!=null){const own=ownerMap(R())[gPick];gPick=null;if(own!=null)run('setGuess',own,null,0);else render();return}
+  if(e.target.closest('[data-gclose]')||(gPick!=null&&e.target.closest('.gpick')&&!e.target.closest('.gpbox'))){gPick=null;render();return}
+  const cpk=e.target.closest('[data-callpick]');if(cpk){run('setCall',+cpk.dataset.callpick,+cpk.dataset.ci);return}
   if(e.target.closest('[data-adv]')){run('advance');return}
   const g=G();if(g&&g.phase==='reveal'&&e.target.closest('[data-board]'))run('advance');
 });
@@ -3269,9 +3545,11 @@ let regiaOpen=false;
 function typing(){const a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!['checkbox','button'].includes(a.type)))}
 document.addEventListener('keydown',e=>{
   if(browseOn){if(e.key==='Escape'){e.preventDefault();const ae=document.activeElement;if(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&BR.sel&&BR.sel.edit){ae.blur();return}brEsc()}return}
+  if(!IS_REGIA&&e.key==='Escape'&&gPick!=null&&!regiaOpen){e.preventDefault();gPick=null;render();return}
   if(!IS_REGIA&&e.key==='Escape'){e.preventDefault();regiaOpen?closeRegia():openRegia();return}
   if(!IS_REGIA&&regiaOpen)return;
   if(!IS_REGIA&&homeOn)return;
+  if(!IS_REGIA&&(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-callpick]')){e.preventDefault();const c=e.target.closest('[data-callpick]');run('setCall',+c.dataset.callpick,+c.dataset.ci);return}
   if(IS_REGIA&&typing())return;
   const k=e.key;
   if(k===' '||k==='Enter'||k==='ArrowRight'){
@@ -3303,7 +3581,7 @@ const foldKey=t=>normT(t).slice(0,40)||'sezione';
 function addFolders(root){
   if(!root)return;
   root.querySelectorAll('.sec,.swapbox,.lv-sec').forEach((sec,i)=>{
-    if(sec.querySelector(':scope>.foldbtn'))return;
+    if(sec.querySelector(':scope>.foldbtn')||sec.classList.contains('nofold'))return;
     let h=sec.querySelector(':scope>h4');
     const title=h?(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent):(sec.querySelector('.eyebrow')||{}).textContent||'Sezione';
     if(!h){h=document.createElement('h4');h.className='foldh';h.textContent=title.trim();sec.prepend(h)}
@@ -3374,21 +3652,21 @@ function roundRow(i,sel,canDrag,chip){
 }
 /* regia: chiamate "Ultimo!" (durante la scelta) */
 function callsHTML(g,r){
-  if(!g.callLast||g.phase!=='draft')return '';
+  if(!callOpen(g,r))return '';
   const cs=r.calls||[];
-  return `<div class="sec"><h4>📣 Chiamate "${callWord(r)}!"</h4><p class="note">Clicca il nome che il giocatore dichiara ${callWord(r).toLowerCase()} (uno a testa per round; riclicca per togliere). Esattamente ${callWord(r).toLowerCase()} +${CALL_PTS.exact}, ${r.reverse?'nei primi 3':'negli ultimi 3'} +${CALL_PTS.near}, altrimenti ${CALL_PTS.miss}.</p>
+  return `<div class="sec"><h4>📣 Chiamate "${callWord(r)}!"</h4><p class="note">Squadre complete: ogni giocatore può dichiarare un suo nome ${callWord(r).toLowerCase()} prima di svelare. Clicca il nome qui o riclicca il nome sul tabellone (uno a testa; riclicca per togliere). Esattamente ${callWord(r).toLowerCase()} +${CALL_PTS.exact}, ${r.reverse?'nei primi 3':'negli ultimi 3'} +${CALL_PTS.near}, altrimenti ${CALL_PTS.miss}.</p>
     ${g.players.map((p,pi)=>{const my=r.picks.filter(q=>q.pi===pi);return `<div class="crow2"><b style="color:${p.color}">${esc(p.name)}</b> <span class="btns">${my.length?my.map(q=>`<button class="btn sm${cs[pi]===q.ci?' pri':''}" data-call="${pi}" data-ci="${q.ci}" aria-pressed="${cs[pi]===q.ci}">${cs[pi]===q.ci?'📣 ':''}${esc(shortOf(r,q.ci))}</button>`).join(''):'<small class="note">nessun nome ancora</small>'}</span></div>`}).join('')}</div>`;
 }
 /* regia: previsioni segrete della posizione (a fine scelta, fino alla rivelazione di quel nome) */
 let guessDraft={};
 function guessesHTML(g,r){
-  if(!g.guessPos||!['draft','reveal'].includes(g.phase))return '';
+  if(r.mode==='bomb'||!['draft','reveal'].includes(g.phase))return '';
   const L=r.chars.length,done=r.picks.length>=r.schedule.length,gs=r.guesses||[];
   if(!done)return `<div class="sec"><h4>🔮 Indovina la posizione</h4><p class="note">Le previsioni si inseriscono a fine scelta, prima della rivelazione.</p></div>`;
   const miss=g.players.filter((p,pi)=>!gs[pi]).map(p=>p.name);
   const saved=pi=>gs[pi]?' ✓':'';
-  return `<div class="sec"><h4>🔮 Indovina la posizione <small class="note">segrete: non compaiono sullo schermo</small></h4>
-    <p class="note">Ogni giocatore ti dice in privato un suo nome e la posizione (1 = primo). Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.${miss.length&&g.phase==='draft'?` <b>Mancano: ${esc(miss.join(', '))}</b>`:''}</p>
+  return `<div class="sec"><h4>🔮 Indovina la posizione <small class="note">sullo schermo si vede solo 🔮: il numero si scopre alla rivelazione</small></h4>
+    <p class="note">Facoltativa, una a testa: un nome della propria squadra e la posizione (1 = primo). Si sceglie anche dal tabellone col pulsante 🔮 sul nome. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.${miss.length&&g.phase==='draft'?` <b>Mancano: ${esc(miss.join(', '))}</b>`:''}</p>
     <div class="spoil">${g.players.map((p,pi)=>{const x=gs[pi]||(guessDraft[pi]&&{ci:guessDraft[pi].ci,pos:guessDraft[pi].pos||''}),locked=gs[pi]&&x&&x.ci>=L-r.revealed,my=r.picks.filter(q=>q.pi===pi&&q.ci<L-r.revealed);
       return `<div class="crow2"><b style="color:${p.color}">${esc(p.name)}${saved(pi)}</b>${locked?` <span class="note">${esc(shortOf(r,x.ci))} → #${x.pos} · svelato: ${guessPts(r,x.ci,x.pos)?'+'+guessPts(r,x.ci,x.pos):'nessun punto'}</span>`:`
         <select id="gs-${pi}" data-gpi="${pi}" aria-label="Nome scelto da ${esc(p.name)}"><option value="">— nome —</option>${my.map(q=>`<option value="${q.ci}" ${x&&x.ci===q.ci?'selected':''}>${esc(shortOf(r,q.ci))}</option>`).join('')}</select>
@@ -3397,7 +3675,7 @@ function guessesHTML(g,r){
 function rulesSummary(){
   const g=G(),s=store.setup,over=!g||g.phase==='gameEnd',o=over?s:g,isB=(over?s.mode:g.mode)==='bomb';
   if(isB)return `Regole: ${bOpts(o.bombOpts)} opzioni · ${bNum(o.bombN)} bombe${o.bombHide?' (segrete)':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
-  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${o.callLast?' · chiamata ultimo':''}${o.guessPos?' · indovina la posizione':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
+  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
 }
 function rulesHTML(){
   const g=G(),s=store.setup,over=!!g&&g.phase==='gameEnd',isB=(g&&!over?g.mode||'classic':s.mode)==='bomb',bo=g&&!over?g:s,S=store.settings;
@@ -3407,8 +3685,8 @@ function rulesHTML(){
           <div class="fld"><label for="ph">Personaggi a testa</label><select id="ph">${PER_HEAD.map(n=>`<option value="${n}" ${n===((g&&!over?g.perHead:s.perHead)||4)?'selected':''}>${n}</option>`).join('')}</select></div>
           <label class="chk"><input type="checkbox" id="jolly" ${(g&&!over?g.jolly:s.jolly)?'checked':''}><span>Personaggio jolly<br><small class="note">Un personaggio a caso per round vale doppio.</small></span></label>
           <label class="chk"><input type="checkbox" id="swaps" ${(g&&!over?g.swaps:s.swaps)?'checked':''}><span>Scambio ⇄<br><small class="note">Una volta a partita ogni giocatore può scambiare un suo personaggio con quello di un avversario, a squadre complete e prima della rivelazione.</small></span></label>
-          <label class="chk"><input type="checkbox" id="callLast" ${(g&&!over?g.callLast:s.callLast)?'checked':''}><span>Chiamata "Ultimo!" 📣<br><small class="note">Una volta per round ogni giocatore può dichiarare che un suo nome finirà ultimo. Esattamente ultimo +${CALL_PTS.exact}, negli ultimi 3 +${CALL_PTS.near}, altrimenti ${CALL_PTS.miss}. La chiamata si vede sul tabellone.</small></span></label>
-          <label class="chk"><input type="checkbox" id="guessPos" ${(g&&!over?g.guessPos:s.guessPos)?'checked':''}><span>Indovina la posizione 🔮<br><small class="note">A fine scelta ogni giocatore dice in segreto alla regia dove finirà uno dei suoi nomi. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}. Si scopre durante la rivelazione.</small></span></label></div>`}
+          
+          </div>`}
       <p class="note">${over||!g?'Valgono dalla prossima partita.':'Valgono subito per i round non ancora iniziati.'} La modalità si cambia nella scheda Partita.</p></div>
     <div class="sec"><h4>⏱ Timer della scelta</h4>
       <div class="row2"><div class="fld"><label for="opt-timer">Tempo per ogni scelta</label><select id="opt-timer">${TIMER_OPTS.map(n=>`<option value="${n}" ${n===(+S.timer||0)?'selected':''}>${n?n+' secondi':'Nessun timer'}</option>`).join('')}</select></div>
@@ -3417,6 +3695,76 @@ function rulesHTML(){
 }
 const EMOJIS=['😎','🔥','👑','🐉','⚡','💀','🍕','🎮','🦊','🐱','🐼','🦁','🤖','👽','🎯','💎','🌙','⭐','🍀','🧠','🥷','🧙','🦄','🐙'];
 function playerEmoji(n){const m=String(n||'').match(/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u);return m?m[0]:''}
+/* ===== Scheda Partita: "In onda" (solo ciò che serve mentre si gioca) e "Prepara" (sezioni chiuse con riassunto) ===== */
+let gameSub=null,liveMenu=false,teamSel=null;const accOpen=new Set();
+/* toglie il riquadro .sec e il titolo: il contenuto va dentro una sezione chiusa */
+function unsec(h){const m=h.match(/^\s*<div class="sec"><h4>([\s\S]*?)<\/h4>([\s\S]*)<\/div>\s*$/);if(!m)return h;
+  const sm=m[1].match(/<small class="note">([\s\S]*?)<\/small>/);return (sm&&sm[1].trim()?`<p class="note">${sm[1]}</p>`:'')+m[2]}
+function accHTML(k,icon,title,sum,body){
+  const on=accOpen.has(k);
+  return `<div class="acc${on?' open':''}"><button type="button" class="acch" data-acc="${k}" aria-expanded="${on}"><span class="acct">${icon} ${title}</span><span class="accsum">${sum}</span><span class="chev" aria-hidden="true">${on?'▾':'▸'}</span></button>${on?`<div class="accb">${body}</div>`:''}</div>`;
+}
+function roomSumHTML(){const R0=roomInfo();if(!R0.open)return 'chiusa';const n=(R0.online||[]).length,t=roomPlayers().length;
+  return `<span class="ldot${R0.err?' err':n?' on':''}"></span>${R0.err?'problema':`${n} di ${t} collegati`}${R0.locked?' · 🔒':''}`}
+/* il pulsante principale fa quello che fa Spazio sullo schermo */
+function nextLabel(g,r){
+  if(!g||!r||g.phase==='gameEnd')return '';
+  if(g.recap)return 'Chiudi il riepilogo';
+  if(g.intro)return 'Inizia il round';
+  if(r.mode==='bomb'){if(g.phase==='draft')return bOver(r)?'Svela le bombe':'';if(g.phase==='reveal')return 'Fine round';return g.cur+1<NR()?'Prossimo round':'Fine partita'}
+  if(g.phase==='draft')return r.picks.length>=r.schedule.length?'Svela la classifica':'';
+  if(g.phase==='reveal')return r.revealed<r.chars.length?'Svela il prossimo':'Avanti';
+  return g.cur+1<NR()?'Prossimo round':'Fine partita';
+}
+/* Squadre: una riga per giocatore; tocca un nome per 📣 chiamata e 🔮 posizione */
+function teamsHTML(g,r){
+  const L=r.chars.length,cs=r.calls||[],gs=r.guesses||[],done=r.picks.length>=r.schedule.length,cOpen=callOpen(g,r);
+  const gOpen=done&&!g.intro&&['draft','reveal'].includes(g.phase);
+  if(teamSel&&!r.picks.some(q=>q.pi===teamSel.pi&&q.ci===teamSel.ci))teamSel=null;
+  const rows=g.players.map((p,pi)=>{
+    const my=r.picks.filter(q=>q.pi===pi),x=gs[pi];
+    const chips=my.length?my.map(q=>{const isC=cs[pi]===q.ci,isG=x&&x.ci===q.ci,sel=teamSel&&teamSel.pi===pi&&teamSel.ci===q.ci,can=gOpen&&(cOpen||q.ci<L-r.revealed);
+      return `<button type="button" class="tchip${isC?' call':''}${isG?' gs':''}${sel?' sel':''}" style="--pc:${p.color}" ${can?`data-tsel="${pi}:${q.ci}" aria-expanded="${!!sel}"`:'disabled'}>${isC?'📣 ':''}${esc(shortOf(r,q.ci))}${isG?` <span class="tg">🔮${x.pos}</span>`:''}</button>`}).join('')
+      :'<span class="note">nessun nome</span>';
+    let menu='';
+    if(teamSel&&teamSel.pi===pi){const ci=teamSel.ci,isC=cs[pi]===ci,cur=x&&x.ci===ci?x.pos:0,lockG=ci>=L-r.revealed;
+      menu=`<div class="tmenu" style="--pc:${p.color}"><div class="tmh"><b>${esc(r.chars[ci])}</b></div>
+        ${cOpen?`<button type="button" class="btn sm${isC?' pri':''}" data-act="tcall" aria-pressed="${isC}">📣 ${isC?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}</button>`:''}
+        ${lockG?'':`<div class="tpos"><span class="lb">🔮 Posizione</span><div class="tposg">${range(L).map(k=>`<button type="button" data-tpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>${cur?'<button type="button" class="btn sm" data-tpos="0">Togli previsione</button>':''}</div>`}</div>`}
+    return `<div class="trow"><b class="tname" style="color:${p.color}">${esc(p.name)}</b><div class="tchips">${chips}</div></div>${menu}`;
+  }).join('');
+  const nC=cs.filter(c=>c!=null).length,nG=gs.filter(Boolean).length;
+  const hint=!done?'Chiamate 📣 e previsioni 🔮 si aprono a squadre complete.':cOpen?'Tocca un nome per 📣 chiamata o 🔮 posizione (facoltative, una a testa). Si fanno anche dal tabellone.':gOpen?'Le previsioni si cambiano finché quel nome non è svelato.':'';
+  return `<div class="teams"><div class="row-between"><span class="lb">Squadre</span><span class="note">${nC?`📣 ${nC}`:''}${nC&&nG?' · ':''}${nG?`🔮 ${nG}`:''}</span></div>${hint?`<p class="note">${hint}</p>`:''}${rows}</div>`;
+}
+function partitaHTML(g,r,o){
+  const live=!!g&&!o.over,sub=gameSub||(live?'live':'prep'),s=store.setup;
+  const seg=`<div class="seg subseg" role="tablist">${[['live',`${live?'<span class="ondot"></span>':''}In onda`],['prep','Prepara']].map(([k,l])=>`<button role="tab" data-gsub="${k}" aria-selected="${sub===k}">${l}</button>`).join('')}</div>`;
+  const newBtns=`<div class="btns"><button class="btn" data-act="new">${confirmNew>Date.now()?'Confermi? Si riparte dal round 1':'Nuova partita'}</button>
+      <button class="btn pri" data-act="ngp" ${ngpBusy?'disabled':''}>${ngpBusy?'Preparo…':confirmNgp>Date.now()?'Confermi? Liste nuove':'Nuova partita +'}</button></div>
+    <p class="note"><b>Nuova partita</b>: dal round 1 con i punteggi a zero, stessi giocatori e liste. <b>Nuova partita +</b>: giocatori in ordine casuale e liste mai giocate. Puoi annullarle.</p>`;
+  const room=accHTML('room','📱','Telefoni',roomSumHTML(),unsec(roomHTML()));
+  if(sub==='prep'){
+    const np=s.players.length,host=String(s.host||'').trim().replace(/^Presentatore$/,'');
+    return seg+`<div class="accs">
+      ${accHTML('mode',o.isB?'💣':'🏆','Modalità',o.isB?'BombPick':'Classico',unsec(o.modeSec))}
+      ${accHTML('players','👥','Giocatori',`${np}${host?' · presenta '+esc(host):''}${playersPending()?' · <b class="warnc">da applicare</b>':''}`,unsec(o.playersSec))}
+      ${accHTML('rounds','🗂','Round e liste',`${o.curR} round · ${esc(rulesSummary().replace(/^Regole: /,''))}`,unsec(o.roundSec))}
+      ${room}
+      ${accHTML('newgame','✨','Nuova partita','',newBtns)}</div>`;
+  }
+  if(!live)return seg+`<div class="sec"><p class="note">${g?'La partita è finita.':'Nessuna partita in corso.'} Prepara giocatori e round, poi avvia una nuova partita.</p><div class="btns"><button class="btn pri" data-gsub="prep">Prepara la partita</button></div></div>`;
+  const nl=nextLabel(g,r);
+  return seg+`<div class="sec livebox nofold">
+      <div class="liveh"><div class="live-card"><span class="eyebrow">In onda</span><span class="big">${esc(r.title)}</span><span class="note">${esc(phaseLabel(g))}</span></div>
+        <button type="button" class="btn sm more" data-act="livemenu" aria-expanded="${liveMenu}" aria-label="Altre azioni">⋯</button></div>
+      ${liveMenu?`<div class="livemenu">${newBtns}</div>`:''}
+      <div class="row-between"><div class="btns"><button class="btn" data-act="undo" ${histLen()?'':'disabled'}>↶ Annulla</button>${g.jolly&&g.phase==='draft'&&r.mode!=='bomb'?'<button class="btn sm" data-act="reroll" title="Estrai un altro jolly">★ Jolly</button>':''}</div>
+        ${nl?`<button class="btn pri" data-act="next">${nl} ▶</button>`:''}</div>
+      ${r.mode==='bomb'?bombToolsHTML(g,r,curPicker(g,r),'dr')+bombListHTML(g,r):teamsHTML(g,r)}
+      ${swapOpen(g,r)?swapHTML(g,r):''}</div>
+    <div class="accs">${room}</div>`;
+}
 function renderRegia(){
   if(brGen&&!IS_REGIA)return;
   try{applyTheme()}catch(e){}
@@ -3440,17 +3788,7 @@ function renderRegia(){
     const cm=g?g.mode||'classic':s.mode,isB=cm==='bomb',bo=g&&!over?g:s;
     const modeSec=`<div class="sec"><h4>Modalità</h4><div class="seg" role="tablist">${[['classic','TopThink classico'],['bomb','💣 BombPick']].map(([k,l])=>`<button role="tab" data-act="mode" data-v="${k}" aria-selected="${cm===k}">${confirmMode.k===k&&confirmMode.until>Date.now()?'Confermi? Nuova partita':l}</button>`).join('')}</div>
       <p class="note">${isB?`<b>BombPick</b>: sul tabellone ci sono i nomi della lista e alcune bombe che non rispettano il titolo. A turno ognuno ne sceglie uno, in senso orario: se è giusto vale <b>+3</b>, <b>+2</b> o <b>+1</b> secondo la sua fascia in classifica (terzo più alto, centrale, più basso), una bomba <b>${BOMB_MALUS}</b> (con lo scudo 🛡, una volta a partita, invece fa <b>+${SHIELD_BONUS}</b>). Il round finisce quando sono state trovate tutte le giuste oppure quando sono esplose tutte le bombe; vince chi ha più punti (a parità: meno bombe, poi più pick da +3).`:'<b>Classico</b>: draft dei personaggi e classifica svelata dal fondo.'} Cambiare modalità avvia una nuova partita (puoi annullarla).</p></div>`;
-    body=modeSec+`<div class="sec">
-        <div class="live-card"><span class="eyebrow">In onda</span><span class="big">${g?esc(r.title):'Nessuna partita'}</span><span class="note">${esc(phaseLabel(g))}</span></div>
-        <div class="row-between"><button class="btn" data-act="undo" ${histLen()?'':'disabled'}>↶ Annulla ultima azione</button>
-          <div class="btns"><button class="btn" data-act="new">${confirmNew>Date.now()?'Confermi? Si riparte dal round 1':'Nuova partita'}</button>
-          <button class="btn pri" data-act="ngp" ${ngpBusy?'disabled':''}>${ngpBusy?'Preparo…':confirmNgp>Date.now()?'Confermi? Liste nuove':'Nuova partita +'}</button></div></div>
-        <p class="note"><b>Nuova partita</b>: si riparte dal round 1 con i punteggi a zero, stessi giocatori e liste. <b>Nuova partita +</b>: stessi round, giocatori in ordine casuale e liste mai giocate (se mancano, ne genera a caso dalle classifiche online). Puoi annullarle.</p>
-        ${g&&g.jolly&&g.phase==='draft'?`<div class="btns"><button class="btn sm" data-act="reroll">★ Estrai un altro jolly</button></div>`:''}
-        ${g&&r&&r.mode!=='bomb'?callsHTML(g,r)+guessesHTML(g,r):''}
-        ${g&&r&&r.mode==='bomb'?bombToolsHTML(g,r,curPicker(g,r),'dr')+bombListHTML(g,r):''}
-        ${g&&swapOpen(g,r)?swapHTML(g,r):''}</div>
-      <div class="sec"><h4>Giocatori <small class="note">${s.players.length} di ${MAX_P} · scelgono in quest'ordine; a ogni round si parte dal successivo</small></h4>
+    const playersSec=`<div class="sec"><h4>Giocatori <small class="note">${s.players.length} di ${MAX_P} · scelgono in quest'ordine; a ogni round si parte dal successivo</small></h4>
         ${s.players.map((n,i)=>`<div class="prow"><input type="color" class="swc" data-pcol="${i}" value="${playerColor(String(n).trim(),i)}" aria-label="Colore di ${esc(n)}" title="Colore del giocatore"><button class="btn sm" data-act="emo" data-i="${i}" title="Emoji davanti al nome" aria-label="Emoji per ${esc(n)}">${playerEmoji(n)||'😀'}</button><input type="text" id="pl-${i}" data-pl="${i}" value="${esc(n)}" maxlength="24" aria-label="Giocatore ${i+1}">
           <button class="btn sm" data-act="up" data-i="${i}" ${i?'':'disabled'} aria-label="Sposta su">↑</button>
           <button class="btn sm" data-act="rm" data-i="${i}" ${s.players.length>MIN_P?'':'disabled'} aria-label="Rimuovi">✕</button></div>${emoPick===i?`<div class="emopick" role="group" aria-label="Scegli un'emoji">${EMOJIS.map(x=>`<button type="button" data-emo="${x}" data-i="${i}">${x}</button>`).join('')}<button type="button" data-emo="" data-i="${i}" title="Togli l'emoji">✕</button></div>`:''}`).join('')}
@@ -3458,13 +3796,14 @@ function renderRegia(){
         <div class="fld"><label for="host">Presentatore (non gioca)</label><input type="text" id="host" value="${esc(s.host)}" maxlength="24"></div>
         ${pend?`<div class="pending"><p><b>Hai aggiunto, tolto o spostato giocatori.</b> Valgono da una nuova partita; finché non la avvii i nomi non cambiano sullo schermo.</p>
           <p class="note">Premi <b>Nuova partita</b> qui sopra per applicarli.</p></div>`
-          :`<p class="note">I nomi si aggiornano subito sullo schermo.</p>`}</div>
-      <div class="sec"><h4>Round</h4>
+          :`<p class="note">I nomi si aggiornano subito sullo schermo.</p>`}</div>`;
+    const roundSec=`<div class="sec"><h4>Round</h4>
         <div class="row2"><div class="fld"><label for="nr">Numero di round</label><select id="nr">${range(MAX_ROUNDS).map(i=>`<option value="${i+1}" ${i+1===curR?'selected':''} ${i+1<minR?'disabled':''}>${i+1} ${i?'round':'round (partita secca)'}</option>`).join('')}</select></div>
           </div>
         <div class="row-between"><span class="note">${rulesSummary()}</span><button class="btn sm" data-act="gorules">⚙ Regole</button></div>
         ${g?`<div class="row-between"><span class="lb">Liste dei round</span><button class="btn sm" data-act="rand" ${range(NR()).some(roundEditable)?'':'disabled'} title="Sceglie a caso le liste dei round non ancora iniziati">🎲 Liste casuali</button></div>`+rounds:''}
         <p class="note">${over?'La partita è finita: le modifiche valgono per la prossima.':(isB?'Puoi cambiare lista e ordine dei round non ancora iniziati. Le liste generate online in modalità BombPick sono lunghe quanto serve per riempire il tabellone. Nuove liste: 📚 Sfoglia liste o scheda Liste.':'Puoi cambiare lista, ordine e il verso (⇅ al contrario) dei round non ancora iniziati. Nuove liste: 📚 Sfoglia liste o scheda Liste.')}</p></div>`;
+    body=partitaHTML(g,r,{modeSec,playersSec,roundSec,over,isB,curR});
   }else if(tab==='temi'){
     body=classesHTML();
   }else{
@@ -3518,6 +3857,10 @@ function renderRegia(){
 drawer.addEventListener('click',e=>{
   const fb=e.target.closest('[data-fold]');if(fb){toggleFold(fb.dataset.fold);return}
   const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;renderRegia();return}
+  const gsb=e.target.closest('[data-gsub]');if(gsb){gameSub=gsb.dataset.gsub;liveMenu=false;renderRegia();return}
+  const acb=e.target.closest('[data-acc]');if(acb){const k=acb.dataset.acc;accOpen.has(k)?accOpen.delete(k):accOpen.add(k);renderRegia();return}
+  const tsb=e.target.closest('[data-tsel]');if(tsb){const [pi,ci]=tsb.dataset.tsel.split(':').map(Number);teamSel=teamSel&&teamSel.pi===pi&&teamSel.ci===ci?null:{pi,ci};renderRegia();return}
+  const tpb=e.target.closest('[data-tpos]');if(tpb&&teamSel){const pos=+tpb.dataset.tpos;run('setGuess',teamSel.pi,pos?teamSel.ci:null,pos);teamSel=null;renderRegia();return}
   const os=e.target.closest('[data-osub]');if(os){optSub=os.dataset.osub;renderRegia();return}
   const tth=e.target.closest('[data-ttheme]');if(tth){run('setOptV','theme',tth.dataset.ttheme);if(IS_REGIA){store.settings.theme=tth.dataset.ttheme;applyTheme()}renderRegia();return}
   const sp=e.target.closest('.spoil');if(sp&&store.settings.noSpoil&&!sp.classList.contains('peek')){sp.classList.add('peek');if(sp.id)peekIds.add(sp.id+':'+editId);if(sp.tagName==='TEXTAREA'||sp.tagName==='INPUT')return;e.preventDefault();return}
@@ -3539,6 +3882,9 @@ drawer.addEventListener('click',e=>{
   if(a==='close')closeRegia();
   else if(a==='popout'){openPopout();closeRegia()}
   else if(a==='undo')run('undo');
+  else if(a==='next')run('advance');
+  else if(a==='livemenu'){liveMenu=!liveMenu;renderRegia()}
+  else if(a==='tcall'){if(teamSel)run('setCall',teamSel.pi,teamSel.ci);teamSel=null;renderRegia()}
   else if(a==='reset'){
     if(confirmReset<Date.now()){confirmReset=Date.now()+5000;renderRegia();setTimeout(()=>{if(!drawerEditing())renderRegia()},5100);return}
     confirmReset=0;run('resetGame');if(!IS_REGIA)closeRegia();
@@ -3549,6 +3895,11 @@ drawer.addEventListener('click',e=>{
   else if(a==='hint')run('hint',+b.dataset.ci);
   else if(a==='home'){run('home');if(!IS_REGIA)closeRegia()}
   else if(a==='browse'){if(IS_REGIA)showBrowse(true);else{closeRegia();run('browse')}}
+  else if(a==='roomOpen'){run('roomOpen');setTimeout(renderRegia,250)}
+  else if(a==='roomClose'){run('roomClose');setTimeout(renderRegia,250)}
+  else if(a==='roomNewCode'){if(confirmRoomNew<Date.now()){confirmRoomNew=Date.now()+4000;renderRegia();return}confirmRoomNew=0;run('roomNewCode');setTimeout(renderRegia,250)}
+  else if(a==='roomFree'){run('roomFree',+i);setTimeout(renderRegia,250)}
+  else if(a==='roomPeek'){roomPeekUntil=roomPeekUntil>Date.now()?0:Date.now()+15000;clearTimeout(roomPeekT);if(roomPeekUntil)roomPeekT=setTimeout(()=>{roomPeekUntil=0;renderRegia()},15000);renderRegia()}
   else if(a==='catc'){const d=e.target.closest('details');catOpen=!(d&&d.open)}
   else if(a==='mode'){
     const v=b.dataset.v,g=G(),cur=g?g.mode||'classic':store.setup.mode;if(v===cur)return;
@@ -3653,7 +4004,8 @@ drawer.addEventListener('change',e=>{
   if(t.dataset.gt!=null)run('setGameTheme',+t.dataset.gt,t.value);
   else if(t.id==='nr')run('setNumRounds',+t.value);
   else if(t.id==='jolly')run('setJolly',t.checked);
-  else if(t.id==='callLast'||t.id==='guessPos')run('setRuleFlag',t.id,t.checked);
+  else if(t.id==='room-lock'){run('roomLock',t.checked);setTimeout(renderRegia,200)}
+  else if(t.id==='room-stage'){run('roomStage',t.checked);if(IS_REGIA)store.settings.roomQrStage=t.checked}
   else if(t.dataset&&t.dataset.gpi!=null){
     /* il nome e la posizione si scelgono in due passi: si tiene la bozza finché ci sono entrambi */
     const pi=+t.dataset.gpi,ci=$(`#gs-${pi}`).value,pos=$(`#gp-${pi}`).value;
