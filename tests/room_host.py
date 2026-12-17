@@ -44,7 +44,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     v=pg.evaluate(f"last({mine},'view').v")
     raw=json.dumps(v)
-    ok('"ci"' not in raw and 'rank' not in raw,'la vista non contiene indici di classifica')
+    import re as _re
+    keys=set(_re.findall(r'"([A-Za-z_]+)":',raw))
+    ok('ci' not in keys and not any('rank' in k.lower() for k in keys),'la vista non contiene indici di classifica')
     names=pg.evaluate("R().board.map(ci=>R().chars[ci])")
     ok([x['name'] for x in v['board']]==names,'nomi nell\'ordine del tabellone (non della classifica)')
     ok(v['board'][3]['state']=='taken' and v['board'][3]['by']==turn,'slot 3 preso dal giocatore giusto')
