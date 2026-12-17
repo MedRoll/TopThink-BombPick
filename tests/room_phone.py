@@ -30,11 +30,11 @@ try:
     free.click();ph.wait_for_timeout(500)
     ok(pc.evaluate(f"(()=>{{const q=R().picks.slice(-1)[0];return q.pi===1&&q.ci===R().board[{s}]}})()"),'la casella toccata è la scelta di Sara sul PC')
     ph.screenshot(path='/tmp/ph2.png')
-    # chiamata dal telefono
-    ph.click('[data-call="%d"]'%s);ph.wait_for_timeout(400)
-    ok(pc.evaluate(f"(R().calls||[])[1]===R().board[{s}]"),'chiamata Ultimo! dal telefono')
-    # fine scelta, previsione
+    ok(ph.locator('[data-call]').count()==0,'durante la scelta il telefono non mostra la chiamata')
+    # fine scelta: chiamata e previsione
     pc.evaluate("(()=>{const r=R();while(r.picks.length<r.schedule.length){const i=r.chars.findIndex((c,i)=>!r.picks.some(p=>p.ci===i));CMD.pick(i);if(busy)cancelAnim()}})()");pc.wait_for_timeout(500)
+    ph.click('[data-call="%d"]'%s);ph.wait_for_timeout(400)
+    ok(pc.evaluate(f"(R().calls||[])[1]===R().board[{s}]"),'chiamata Ultimo! dal telefono a squadre complete')
     ok(ph.locator('#g-sel').count()==1,'sul telefono compare Indovina la posizione')
     ph.select_option('#g-sel',str(s));ph.fill('#g-pos','4');ph.click('#g-send');ph.wait_for_timeout(400)
     ok(pc.evaluate(f"JSON.stringify((R().guesses||[])[1])")=='{"ci":%d,"pos":4}'%pc.evaluate(f"R().board[{s}]"),'previsione segreta inviata dal telefono')

@@ -50,8 +50,10 @@ with sync_playwright() as p:
     ok(v['board'][3]['state']=='taken' and v['board'][3]['by']==turn,'slot 3 preso dal giocatore giusto')
     # chiamata e previsione
     pg.evaluate(f"say({mine},{{t:'act',a:'call',s:3}})")
-    ok(pg.evaluate("(R().calls||[])[%d]===R().board[3]"%turn),'chiamata Ultimo! dal telefono')
+    ok(pg.evaluate("(R().calls||[])[%d]"%turn) is None,'chiamata durante la scelta rifiutata')
     pg.evaluate("(()=>{const r=R();while(r.picks.length<r.schedule.length){const i=r.chars.findIndex((c,i)=>!r.picks.some(p=>p.ci===i));CMD.pick(i);if(busy)cancelAnim()}})()")
+    pg.evaluate(f"say({mine},{{t:'act',a:'call',s:3}})")
+    ok(pg.evaluate("(R().calls||[])[%d]===R().board[3]"%turn),'chiamata Ultimo! dal telefono a squadre complete')
     pg.evaluate(f"say({mine},{{t:'act',a:'guess',s:3,pos:5}})")
     ok(pg.evaluate("JSON.stringify((R().guesses||[])[%d])"%turn)==json.dumps({'ci':pg.evaluate("R().board[3]"),'pos':5}).replace(' ',''),'previsione dal telefono')
     pg.wait_for_timeout(300)

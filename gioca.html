@@ -175,8 +175,8 @@ function drawGame(){
   let extra='';
   if(v.mode!=='bomb'&&v.mine.length){
     const nm=s=>v.board[s]?v.board[s].name:'';
-    extra+=`<div class="card"><h2>La tua squadra</h2>${v.rules.callLast?`<p class="mute tiny">📣 Chiamata "${v.reverse?'Primo':'Ultimo'}!": tocca il nome che secondo te finirà ${v.reverse?'primo':'ultimo'} (uno per round).</p>`:''}
-      <div class="team">${v.mine.map(s=>`<div class="mi"><b>${esc(nm(s))}</b>${v.rules.callLast?`<button class="call" data-call="${s}" aria-pressed="${v.call===s}" ${v.canCall?'':'disabled'}>📣 ${v.call===s?'Chiamato':'Chiama'}</button>`:''}</div>`).join('')}</div></div>`;
+    extra+=`<div class="card"><h2>La tua squadra</h2>${v.rules.callLast&&(v.canCall||v.call!=null)?`<p class="mute tiny">📣 Chiamata "${v.reverse?'Primo':'Ultimo'}!": ${v.canCall?`squadre complete, tocca il nome che secondo te finirà ${v.reverse?'primo':'ultimo'} (facoltativo, uno per round). Ritocca per togliere.`:'la tua chiamata è fatta.'}</p>`:''}
+      <div class="team">${v.mine.map(s=>`<div class="mi"><b>${esc(nm(s))}</b>${v.rules.callLast&&(v.canCall||v.call===s)?`<button class="call" data-call="${s}" aria-pressed="${v.call===s}" ${v.canCall?'':'disabled'}>📣 ${v.call===s?'Chiamato':'Chiama'}</button>`:''}</div>`).join('')}</div></div>`;
     if(v.rules.guessPos&&(v.canGuess||v.guess)){
       extra+=`<div class="card"><h2>🔮 Indovina la posizione</h2><p class="mute tiny">Segreta: la vede solo la regia. Esatta +5, sbagliata di uno +2.</p>
         ${v.guess&&!v.canGuess?`<p>Hai detto <b>${esc(nm(v.guess.s))}</b> → <b>#${v.guess.pos}</b>.</p>`:`
