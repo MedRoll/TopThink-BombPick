@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>TopThink · BombPick</title>
 <meta name="description" content="TopThink e BombPick: giochi a classifica da fare in live o con gli amici, con liste a tema e regia separata.">
 <meta name="theme-color" content="#0b1740">
@@ -3355,6 +3355,10 @@ function scale(){
   ['home','browse','gintro','shoff','tmr','roomqr'].forEach(id=>{if(fl&&id==='browse')return;const el=document.getElementById(id);if(el)el.style.transform=stage.style.transform});
 }
 addEventListener('resize',scale);
+/* telefono: dopo una rotazione alcuni browser (Safari su iPhone) danno le misure giuste solo dopo un attimo */
+{let rotT=[];const again=()=>{rotT.forEach(clearTimeout);rotT=[60,250,600,1200].map(ms=>setTimeout(()=>{scale();window.scrollTo(0,0)},ms))};
+  addEventListener('orientationchange',again);if(window.visualViewport)visualViewport.addEventListener('resize',again);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',again)}
 
 stage.addEventListener('click',e=>{
   if(e.target.closest('[data-ngp]')){run('newGamePlus');return}
