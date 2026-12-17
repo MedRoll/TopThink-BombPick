@@ -155,6 +155,7 @@ function drawSeat(){
 function statusOf(v){
   const turnP=v.players[v.turn];
   if(v.phase==='draft'&&v.intro)return ['Il round sta per iniziare: guarda lo schermo.',''];
+  if(v.phase==='draft'&&v.wait)return ['Si svela la scelta: guarda lo schermo!',''];
   if(v.phase==='draft'&&v.turn===v.me)return [v.mode==='bomb'?'Tocca a te! Scopri una casella.':'Tocca a te! Scegli un nome.','me-turn'];
   if(v.phase==='draft'&&turnP)return [`Sceglie ${turnP.name}`,''];
   if(v.phase==='draft')return [v.mode==='bomb'?'Round finito: guarda lo schermo.':'Scelte finite: ora si svela la classifica.',''];

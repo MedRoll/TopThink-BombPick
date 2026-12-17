@@ -1746,7 +1746,7 @@ let suspT=null;
 /* finché "Giusta!" o "BOOM!" sono a schermo le caselle non si possono scegliere */
 let fxUntil=0,fxT=null;
 const fxOn=()=>Date.now()<fxUntil;
-function endFx(){fxUntil=0;if(fxT){clearTimeout(fxT);fxT=null}lastEvent=null;render()}
+function endFx(){fxUntil=0;if(fxT){clearTimeout(fxT);fxT=null}lastEvent=null;render();roomSync()}
 /* tensione crescente: più bombe restano tra le caselle coperte, più lo sfondo pulsa di rosso e il battito accelera */
 function tensionLevel(g,r){
   if(!g||!r||r.mode!=='bomb'||g.phase!=='draft'||g.intro||!store.settings.bombTension||bOver(r))return 0;
@@ -1803,7 +1803,7 @@ function finishPick(ci,pi,cont){
   const g=G(),r=R(),boom=!!r.bomb[ci],sh=r.shield===pi;
   if(sh){g.shieldUsed=g.shieldUsed||[];g.shieldUsed[pi]=true;r.shield=null}
   r.picks.push(sh?{ci,pi,sh:true}:{ci,pi});lastEvent={type:'bpick',ci,pi,boom,sh,gold:r.gold===ci,cont:!!cont};
-  if(fxT)clearTimeout(fxT);const dur=boom?(cont?2750:3100):2200;fxUntil=Date.now()+dur;fxT=setTimeout(()=>{fxT=null;fxUntil=0;render()},dur);
+  if(fxT)clearTimeout(fxT);const dur=boom?(cont?2750:3100):2200;fxUntil=Date.now()+dur;fxT=setTimeout(()=>{fxT=null;fxUntil=0;render();roomSync()},dur);
   if(boom){if(cont)SFX.boomNow();else SFX.boom();if(sh)setTimeout(()=>SFX.shield(true),cont?800:1250)}else{SFX.good();if(r.gold===ci)setTimeout(()=>SFX.gold(),180)}
   if(bOver(r))setTimeout(()=>SFX.done(),boom?1100:300);
   /* appena restano 5 pick giuste gli scudi si spengono: avviso veloce dopo l'effetto della scelta */
@@ -2980,7 +2980,7 @@ const regiaLinked=()=>!!regiaWin&&!regiaWin.closed&&Date.now()-lastBeat<4500;
    salvato sul telefono, prende il posto di un giocatore e manda azioni; qui si controllano con le regole del gioco.
    Al telefono arriva solo una vista personale: niente ordine della classifica, bombe nascoste o previsioni altrui. */
 const ROOM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_PREFIX='topthink-';
-const ROOM={open:false,code:'',locked:false,peer:null,peers:new Map(),seats:{},status:'',err:''};
+const ROOM={open:false,code:'',locked:false,peer:null,peers:new Map(),seats:{},status:'',err:'',retry:0,retryMs:3000,freed:new Map()};
 const roomGenCode=()=>Array.from({length:6},()=>ROOM_ABC[Math.floor(Math.random()*ROOM_ABC.length)]).join('');
 function roomSaveCfg(){const S=store.settings;S.roomOn=ROOM.open;S.roomCode=ROOM.code;S.roomLocked=ROOM.locked;S.roomSeats=ROOM.seats;save();roomStageQR()}
 function roomLib(){
@@ -2992,17 +2992,21 @@ function roomLib(){
     tryN(0);
   });
 }
-async function roomOpen(code){
+async function roomOpen(code,again){
   if(IS_REGIA)return;
+  if(!again)ROOM.retry=0;
   if(ROOM.peer){try{ROOM.peer.destroy()}catch(e){}ROOM.peer=null}
   ROOM.code=code||ROOM.code||store.settings.roomCode||roomGenCode();ROOM.open=true;ROOM.err='';ROOM.status='Apro la stanza…';
   ROOM.locked=!!store.settings.roomLocked;ROOM.seats=Object.assign({},store.settings.roomSeats||{});
   roomSaveCfg();refreshRegia();
   let P;try{P=await roomLib()}catch(e){ROOM.err=e.message;ROOM.status='';refreshRegia();return}
   const peer=new P(ROOM_PREFIX+ROOM.code);ROOM.peer=peer;
-  peer.on('open',()=>{if(ROOM.peer!==peer)return;ROOM.status='Stanza aperta';ROOM.err='';refreshRegia();broadcast()});
+  peer.on('open',()=>{if(ROOM.peer!==peer)return;ROOM.retry=0;ROOM.status='Stanza aperta';ROOM.err='';refreshRegia();broadcast()});
   peer.on('connection',c=>roomAttach(c));
   peer.on('error',e=>{if(ROOM.peer!==peer)return;
+    /* dopo una ricarica il server tiene il vecchio codice ancora per qualche secondo: riprova per circa un minuto */
+    if(e&&e.type==='unavailable-id'&&ROOM.retry<20){ROOM.retry++;ROOM.status='Riapro la stanza… (il codice si libera tra poco)';refreshRegia();
+      setTimeout(()=>{if(ROOM.open&&ROOM.peer===peer)roomOpen(ROOM.code,true)},ROOM.retryMs);return}
     ROOM.err=e&&e.type==='unavailable-id'?'Questo codice è già in uso (forse la stanza è aperta in un\'altra finestra). Chiudila o usa "Nuovo codice".':'Problema di collegamento: '+((e&&(e.type||e.message))||'sconosciuto');refreshRegia()});
   peer.on('disconnected',()=>{if(ROOM.peer===peer&&ROOM.open)try{peer.reconnect()}catch(e){}});
 }
@@ -3018,14 +3022,14 @@ function roomNewCode(){
 function roomLock(v){ROOM.locked=!!v;roomSaveCfg();refreshRegia()}
 function roomFree(pi){
   Object.keys(ROOM.seats).forEach(tk=>{if(ROOM.seats[tk]===pi)delete ROOM.seats[tk]});
-  ROOM.peers.forEach(x=>{if(x.pi===pi){x.pi=null;try{x.conn.send({t:'freed',msg:'Il tuo posto è stato liberato dalla regia.'})}catch(e){}roomWelcome(x)}});
-  roomSaveCfg();refreshRegia();
+  ROOM.peers.forEach(x=>{if(x.pi===pi){x.pi=null;if(x.token)ROOM.freed.set(x.token,{pi,t:Date.now()});try{x.conn.send({t:'freed',msg:'Il tuo posto è stato liberato dalla regia.'})}catch(e){}roomWelcome(x)}});
+  roomSaveCfg();roomSeatsChanged();refreshRegia();
 }
 function roomAttach(conn){
   const id=conn.peer+'#'+Math.random().toString(36).slice(2,7),x={id,conn,token:null,pi:null};
   ROOM.peers.set(id,x);
   conn.on('data',m=>{try{roomHandle(id,m)}catch(e){console.warn(e)}});
-  conn.on('close',()=>{ROOM.peers.delete(id);refreshRegia();broadcast()});
+  conn.on('close',()=>{const x=ROOM.peers.get(id);ROOM.peers.delete(id);if(x&&x.pi!=null)roomSeatsChanged();refreshRegia();broadcast()});
   conn.on('error',()=>{});
 }
 const roomPlayers=()=>{const g=G();return (g?g.players.map(p=>({name:p.name,color:p.color})):store.setup.players.map((n,i)=>({name:String(n||'').trim()||`Giocatore ${i+1}`,color:playerColor(String(n).trim(),i)})))};
@@ -3034,6 +3038,8 @@ function roomWelcome(x){
   x.conn.send({t:'welcome',you:x.pi,locked:ROOM.locked,players:roomPlayers().map((p,i)=>({name:p.name,color:p.color,taken:seatOnline(i)&&x.pi!==i}))});
   if(x.pi!=null)x.conn.send({t:'view',v:phoneView(x.pi)});
 }
+/* chi sta ancora scegliendo il nome vede subito i posti che si liberano o si occupano */
+function roomSeatsChanged(){ROOM.peers.forEach(y=>{if(y.pi==null&&y.token)try{roomWelcome(y)}catch(e){}})}
 function roomDeny(x,why,msg,close){try{x.conn.send({t:'denied',why,msg})}catch(e){}if(close)try{x.conn.close()}catch(e){}}
 function roomHandle(id,m){
   const x=ROOM.peers.get(id);if(!x||!m||typeof m!=='object')return;
@@ -3048,15 +3054,17 @@ function roomHandle(id,m){
   }
   if(!x.token)return;
   if(m.t==='ping'){try{x.conn.send({t:'pong'})}catch(e){}return}
-  if(m.t==='leave'){Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});x.pi=null;roomSaveCfg();roomWelcome(x);refreshRegia();return}
+  if(m.t==='leave'){Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});x.pi=null;roomSaveCfg();roomWelcome(x);roomSeatsChanged();refreshRegia();return}
   if(m.t==='claim'){
     const pi=+m.pi,n=roomPlayers().length;if(!(pi>=0&&pi<n))return;
     if(ROOM.locked&&ROOM.seats[x.token]==null)return roomDeny(x,'chiusa','La stanza è chiusa.',true);
     const holder=Object.keys(ROOM.seats).find(tk=>ROOM.seats[tk]===pi&&tk!==x.token);
     if(holder&&[...ROOM.peers.values()].some(y=>y.token===holder))return roomDeny(x,'occupato',`${roomPlayers()[pi].name} è già collegato da un altro telefono. Se sei tu, chiedi alla regia di liberare il posto.`);
+    const fr=ROOM.freed.get(x.token);
+    if(fr&&fr.pi===pi&&Date.now()-fr.t<20000)return roomDeny(x,'occupato',`La regia ha appena liberato il posto di ${roomPlayers()[pi].name}: lascialo a chi lo aspetta.`);
     if(holder)delete ROOM.seats[holder];
     Object.keys(ROOM.seats).forEach(tk=>{if(tk===x.token)delete ROOM.seats[tk]});
-    ROOM.seats[x.token]=pi;x.pi=pi;roomSaveCfg();roomWelcome(x);refreshRegia();
+    ROOM.seats[x.token]=pi;x.pi=pi;roomSaveCfg();roomWelcome(x);roomSeatsChanged();refreshRegia();
     toast(`📱 ${roomPlayers()[pi].name} si è collegato dal telefono.`);return;
   }
   if(m.t==='act'){
@@ -3077,7 +3085,8 @@ function roomHandle(id,m){
 function phoneView(pi){
   const g=G(),r=R(),ps=roomPlayers();
   if(!g||!r)return {phase:'idle',me:pi,players:ps.map(p=>({name:p.name,color:p.color,score:0}))};
-  const {tot}=standings(),turn=curPicker(g,r),slot=ci=>r.board.indexOf(ci),bomb=r.mode==='bomb';
+  /* mentre una scelta si svela (suspense, "Giusta!", "BOOM!") il PC non accetta scelte: nessuno ha il turno */
+  const wait=!!(r.pending||fxOn())&&g.phase==='draft',{tot}=standings(),turn=wait?-1:curPicker(g,r),slot=ci=>r.board.indexOf(ci),bomb=r.mode==='bomb';
   const pend=r.pending?r.pending.ci:null;
   const board=r.board.map((ci,s)=>{const q=r.picks.find(p=>p.ci===ci);
     const state=q?(bomb?(r.bomb[ci]?'boom':'found'):'taken'):ci===pend?'wait':'free';
@@ -3086,7 +3095,7 @@ function phoneView(pi){
   const L=r.chars.length,done=!bomb&&r.picks.length>=r.schedule.length;
   const myG=(r.guesses||[])[pi],gLocked=myG&&myG.ci>=L-r.revealed;
   const v={mode:bomb?'bomb':'classic',phase:g.phase,intro:!!g.intro,round:g.cur+1,of:g.numRounds,title:r.title,n:L,reverse:!!r.reverse,
-    turn,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
+    turn,wait,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
     rules:{callLast:!bomb&&!!g.callLast,guessPos:!bomb&&!!g.guessPos},
     call:(r.calls||[])[pi]!=null?slot(r.calls[pi]):null,
     guess:myG?{s:slot(myG.ci),pos:myG.pos,locked:!!gLocked}:null,
