@@ -1540,7 +1540,10 @@ const isJolly=(r,ci)=>r.jolly!=null&&r.jollyShown&&r.jolly===ci;
 const CALL_PTS={exact:8,near:3,miss:-3},GUESS_PTS={exact:5,near:2};
 const callWord=r=>r.reverse?'Primo':'Ultimo';
 /* chiamata "Ultimo!": a squadre complete e prima di svelare, ogni giocatore può indicare un suo nome */
-const callOpen=(g,r)=>!!(g&&r&&r.mode!=='bomb'&&g.phase==='draft'&&!g.intro&&r.picks.length>=r.schedule.length);
+const callWin=(g,r)=>!!(g&&r&&r.mode!=='bomb'&&g.phase==='draft'&&!g.intro&&r.picks.length>=r.schedule.length);
+/* chiamata "Ultimo!" e "Indovina la posizione" si attivano nelle Regole (spente di base) */
+const callOpen=(g,r)=>callWin(g,r)&&!!g.callLast;
+const guessOn=(g,r)=>!!(g&&r&&r.mode!=='bomb'&&g.guessPos);
 function callPts(r,ci){const L=r.chars.length;return ci===L-1?CALL_PTS.exact:ci>=L-3?CALL_PTS.near:CALL_PTS.miss}
 /* indovina la posizione: esatta +5, sbagliata di uno +2 (sulla posizione che si vede sul tabellone) */
 function guessPts(r,ci,pos){const d=Math.abs(dispRank(r,ci)-pos);return d===0?GUESS_PTS.exact:d===1?GUESS_PTS.near:0}
@@ -2262,7 +2265,7 @@ function statusHTML(g,r){
   else if(g.phase==='draft'){
     if(cp>=0){const p=g.players[cp],n=inARow(r,cp);
       inner=`${rd}Sceglie <b style="--pc:${p.color}">${esc(p.name)}</b>${n>1?`<span class="dot"></span>${n} scelte di fila`:''}`;
-    }else inner=`${rd}${callOpen(g,r)?'Chiamate 📣 e previsioni 🔮 aperte':'Squadre complete'}${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
+    }else inner=`${rd}${callOpen(g,r)&&guessOn(g,r)?'Chiamate 📣 e previsioni 🔮 aperte':callOpen(g,r)?'Squadre complete<span class="dot"></span>Chiamate 📣 aperte':callWin(g,r)&&guessOn(g,r)?'Squadre complete<span class="dot"></span>Previsioni 🔮 aperte':'Squadre complete'}${swapOpen(g,r)&&(g.swapsUsed||[]).filter(Boolean).length<g.players.length?'<span class="dot"></span>Scambi aperti ⇄':''}`;
   }else if(g.phase==='reveal'){
     if(r.revealed<L)inner=`${rd}Classifica · posizione <b>${dispRank(r,L-r.revealed-1)}</b>`;
     else if(r.jolly!=null&&!r.jollyShown)inner=`${rd}Classifica completa · manca il jolly`;
@@ -2290,7 +2293,7 @@ function boardHTML(g,r,ev,eg){
   if(g.phase==='draft'){
     if(g.intro)inner+=introHTML(g,r);
     else inner+=draftBoard(g,r,ev);
-    if(!g.intro&&r.picks.length===r.schedule.length){if(callOpen(g,r)){if(gPick==null)after=`<div class="abs ctalow" style="${px(CX,BOARD_Y+BH()-24,CW,48)}"><button type="button" data-adv>Svela la classifica</button></div>`}
+    if(!g.intro&&r.picks.length===r.schedule.length){if(callOpen(g,r)||(callWin(g,r)&&guessOn(g,r))){if(gPick==null)after=`<div class="abs ctalow" style="${px(CX,BOARD_Y+BH()-24,CW,48)}"><button type="button" data-adv>Svela la classifica</button></div>`}
       else inner+=`<div class="cta"><button type="button" data-adv>Svela la classifica</button></div>`}
   }else{
     const pod=podiumOn(g,r);
@@ -2324,7 +2327,7 @@ function gPickHTML(g,r,ci,pi){
     <div class="gpfoot">${cur?'<button type="button" class="gpx" data-gclear>Togli previsione</button>':''}<button type="button" class="gpx" data-gclose>Chiudi</button></div></div></div>`;
 }
 function draftBoard(g,r,ev){
-  const L=r.chars.length,gr=grid(L),own=ownerMap(r),canPick=r.picks.length<r.schedule.length,canCall=callOpen(g,r)&&!busy;
+  const L=r.chars.length,gr=grid(L),own=ownerMap(r),canPick=r.picks.length<r.schedule.length,canCall=callOpen(g,r)&&!busy,canGuess=callWin(g,r)&&guessOn(g,r)&&!busy;
   const cp=curPicker(g,r),who=cp>=0?esc(short(g.players[cp].name)):'';
   let out='';
   r.board.forEach((ci,s)=>{
@@ -2332,12 +2335,12 @@ function draftBoard(g,r,ev){
     const fp=fitPlate(name,gr.colW-64,gr.ph-10,gr.cols===3?20:28);
     const just=ev&&((ev.type==='pick'&&ev.ci===ci)||(ev.type==='swap'&&(ev.a===ci||ev.b===ci)));
     const callMe=taken&&canCall,called=!!(taken&&r.calls&&r.calls[o]===ci);
-    const gsOn=callMe&&r.guesses&&r.guesses[o]&&r.guesses[o].ci===ci;
+    const gMe=taken&&canGuess,gsOn=gMe&&r.guesses&&r.guesses[o]&&r.guesses[o].ci===ci;
     out+=`<div class="plate${taken?' taken':''}${just?' just':''}${!taken&&canPick?' pickable':''}${callMe?' callable':''}${called?' called':''}" ${!taken&&canPick?`data-pick="${ci}" data-who="${who}" role="button" aria-label="Scegli ${esc(name)}"`:''}${callMe?`data-callpick="${o}" data-ci="${ci}" role="button" tabindex="0" aria-pressed="${called}" aria-label="${called?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}: ${esc(name)} (${esc(g.players[o].name)})"`:''} style="${px(x,y,gr.colW,gr.ph)}">
       <div class="shape"><div class="in">${nmSpan(name,fp)}</div></div>
-      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}${callMe?`<button type="button" class="gbtn${gsOn?' on':''}" data-gopen="${ci}" style="--pc:${g.players[o].color}" aria-label="Indovina la posizione di ${esc(name)} (${esc(g.players[o].name)})" title="Indovina la posizione">🔮</button>`:''}</div>`;
+      ${taken?`<span class="chip" style="--pc:${g.players[o].color}">${esc(short(g.players[o].name))}</span>`:''}${taken&&r.calls&&r.calls[o]===ci?`<span class="chip call" style="--pc:${g.players[o].color}">📣 ${callWord(r)}?</span>`:''}${gMe?`<button type="button" class="gbtn${gsOn?' on':''}" data-gopen="${ci}" style="--pc:${g.players[o].color}" aria-label="Indovina la posizione di ${esc(name)} (${esc(g.players[o].name)})" title="Indovina la posizione">🔮</button>`:''}</div>`;
   });
-  if(canCall&&gPick!=null&&own[gPick]!=null)out+=gPickHTML(g,r,gPick,own[gPick]);
+  if(canGuess&&gPick!=null&&own[gPick]!=null)out+=gPickHTML(g,r,gPick,own[gPick]);
   else gPick=null;
   return out;
 }
@@ -3004,7 +3007,7 @@ const CMD={
     if(r.calls[pi]!=null)toast(`📣 ${g.players[pi].name} chiama ${callWord(r).toLowerCase()}: ${r.chars[ci]}`);
   },
   setGuess:(pi,ci,pos)=>{
-    const g=G(),r=R();if(!g||!r||r.mode==='bomb'||!['draft','reveal'].includes(g.phase)||g.intro||r.picks.length<r.schedule.length)return;
+    const g=G(),r=R();if(!guessOn(g,r)||!['draft','reveal'].includes(g.phase)||g.intro||r.picks.length<r.schedule.length)return;
     const L=r.chars.length;r.guesses=r.guesses||[];
     const old=r.guesses[pi];if(old&&old.ci>=L-r.revealed)return; /* già svelato: non si cambia più */
     if(ci==null||!pos){pushHist();r.guesses[pi]=null;save();render();return}
@@ -3260,11 +3263,11 @@ function phoneView(pi){
   const myG=(r.guesses||[])[pi],gLocked=myG&&myG.ci>=L-r.revealed;
   const v={mode:bomb?'bomb':'classic',phase:g.phase,intro:!!g.intro,round:g.cur+1,of:g.numRounds,title:r.title,n:L,reverse:!!r.reverse,
     turn,wait,me:pi,players:g.players.map((p,i)=>({name:p.name,color:p.color,score:tot[i]})),board,mine,
-    rules:{callLast:!bomb,guessPos:!bomb},
+    rules:{callLast:!bomb&&!!g.callLast,guessPos:!bomb&&!!g.guessPos},
     call:(r.calls||[])[pi]!=null?slot(r.calls[pi]):null,
     guess:myG?{s:slot(myG.ci),pos:myG.pos,locked:!!gLocked}:null,
     canCall:callOpen(g,r)&&mine.length>0,
-    canGuess:!bomb&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
+    canGuess:guessOn(g,r)&&done&&['draft','reveal'].includes(g.phase)&&!gLocked};
   if(bomb)v.shield={can:turn===pi&&shieldOk(g,r,pi),on:r.shield===pi,used:!!(g.shieldUsed||[])[pi]};
   return v;
 }
@@ -3519,7 +3522,7 @@ function guessesHTML(g,r){
 function rulesSummary(){
   const g=G(),s=store.setup,over=!g||g.phase==='gameEnd',o=over?s:g,isB=(over?s.mode:g.mode)==='bomb';
   if(isB)return `Regole: ${bOpts(o.bombOpts)} opzioni · ${bNum(o.bombN)} bombe${o.bombHide?' (segrete)':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
-  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
+  return `Regole: ${(o.perHead||4)} a testa${o.jolly?' · jolly':''}${o.swaps?' · scambio':''}${o.callLast?' · chiamata':''}${o.guessPos?' · posizione':''}${store.settings.timer?` · timer ${store.settings.timer}s`:''}`;
 }
 function rulesHTML(){
   const g=G(),s=store.setup,over=!!g&&g.phase==='gameEnd',isB=(g&&!over?g.mode||'classic':s.mode)==='bomb',bo=g&&!over?g:s,S=store.settings;
@@ -3529,7 +3532,8 @@ function rulesHTML(){
           <div class="fld"><label for="ph">Personaggi a testa</label><select id="ph">${PER_HEAD.map(n=>`<option value="${n}" ${n===((g&&!over?g.perHead:s.perHead)||4)?'selected':''}>${n}</option>`).join('')}</select></div>
           <label class="chk"><input type="checkbox" id="jolly" ${(g&&!over?g.jolly:s.jolly)?'checked':''}><span>Personaggio jolly<br><small class="note">Un personaggio a caso per round vale doppio.</small></span></label>
           <label class="chk"><input type="checkbox" id="swaps" ${(g&&!over?g.swaps:s.swaps)?'checked':''}><span>Scambio ⇄<br><small class="note">Una volta a partita ogni giocatore può scambiare un suo personaggio con quello di un avversario, a squadre complete e prima della rivelazione.</small></span></label>
-          
+          <label class="chk"><input type="checkbox" id="callLast" ${(g&&!over?g.callLast:s.callLast)?'checked':''}><span>Chiamata "Ultimo!" 📣<br><small class="note">A squadre complete ogni giocatore può dichiarare quale suo nome finirà ultimo. Esatto +${CALL_PTS.exact}, ${'negli ultimi 3'} +${CALL_PTS.near}, sbagliato ${CALL_PTS.miss}.</small></span></label>
+          <label class="chk"><input type="checkbox" id="guessPos" ${(g&&!over?g.guessPos:s.guessPos)?'checked':''}><span>Indovina la posizione 🔮<br><small class="note">A squadre complete ogni giocatore prevede la posizione di un suo nome. Esatta +${GUESS_PTS.exact}, sbagliata di uno +${GUESS_PTS.near}.</small></span></label>
           </div>`}
       <p class="note">${over||!g?'Valgono dalla prossima partita.':'Valgono subito per i round non ancora iniziati.'} La modalità si cambia nella scheda Partita.</p></div>
     <div class="sec"><h4>⏱ Timer della scelta</h4>
@@ -3563,22 +3567,23 @@ function nextLabel(g,r){
 /* Squadre: una riga per giocatore; tocca un nome per 📣 chiamata e 🔮 posizione */
 function teamsHTML(g,r){
   const L=r.chars.length,cs=r.calls||[],gs=r.guesses||[],done=r.picks.length>=r.schedule.length,cOpen=callOpen(g,r);
-  const gOpen=done&&!g.intro&&['draft','reveal'].includes(g.phase);
+  const gOpen=guessOn(g,r)&&done&&!g.intro&&['draft','reveal'].includes(g.phase);
   if(teamSel&&!r.picks.some(q=>q.pi===teamSel.pi&&q.ci===teamSel.ci))teamSel=null;
   const rows=g.players.map((p,pi)=>{
     const my=r.picks.filter(q=>q.pi===pi),x=gs[pi];
-    const chips=my.length?my.map(q=>{const isC=cs[pi]===q.ci,isG=x&&x.ci===q.ci,sel=teamSel&&teamSel.pi===pi&&teamSel.ci===q.ci,can=gOpen&&(cOpen||q.ci<L-r.revealed);
+    const chips=my.length?my.map(q=>{const isC=cs[pi]===q.ci,isG=x&&x.ci===q.ci,sel=teamSel&&teamSel.pi===pi&&teamSel.ci===q.ci,can=cOpen||(gOpen&&q.ci<L-r.revealed);
       return `<button type="button" class="tchip${isC?' call':''}${isG?' gs':''}${sel?' sel':''}" style="--pc:${p.color}" ${can?`data-tsel="${pi}:${q.ci}" aria-expanded="${!!sel}"`:'disabled'}>${isC?'📣 ':''}${esc(shortOf(r,q.ci))}${isG?` <span class="tg">🔮${x.pos}</span>`:''}</button>`}).join('')
       :'<span class="note">nessun nome</span>';
     let menu='';
     if(teamSel&&teamSel.pi===pi){const ci=teamSel.ci,isC=cs[pi]===ci,cur=x&&x.ci===ci?x.pos:0,lockG=ci>=L-r.revealed;
       menu=`<div class="tmenu" style="--pc:${p.color}"><div class="tmh"><b>${esc(r.chars[ci])}</b></div>
         ${cOpen?`<button type="button" class="btn sm${isC?' pri':''}" data-act="tcall" aria-pressed="${isC}">📣 ${isC?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}</button>`:''}
-        ${lockG?'':`<div class="tpos"><span class="lb">🔮 Posizione</span><div class="tposg">${range(L).map(k=>`<button type="button" data-tpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>${cur?'<button type="button" class="btn sm" data-tpos="0">Togli previsione</button>':''}</div>`}</div>`}
+        ${lockG||!gOpen?'':`<div class="tpos"><span class="lb">🔮 Posizione</span><div class="tposg">${range(L).map(k=>`<button type="button" data-tpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>${cur?'<button type="button" class="btn sm" data-tpos="0">Togli previsione</button>':''}</div>`}</div>`}
     return `<div class="trow"><b class="tname" style="color:${p.color}">${esc(p.name)}</b><div class="tchips">${chips}</div></div>${menu}`;
   }).join('');
   const nC=cs.filter(c=>c!=null).length,nG=gs.filter(Boolean).length;
-  const hint=!done?'Chiamate 📣 e previsioni 🔮 si aprono a squadre complete.':cOpen?'Tocca un nome per 📣 chiamata o 🔮 posizione (facoltative, una a testa). Si fanno anche dal tabellone.':gOpen?'Le previsioni si cambiano finché quel nome non è svelato.':'';
+  const what=[g.callLast?'📣 chiamata':'',g.guessPos?'🔮 posizione':''].filter(Boolean).join(' o ');
+  const hint=!what?'Chiamata 📣 e Indovina la posizione 🔮 sono spente: si attivano in Opzioni › Regole.':!done?`A squadre complete si apre: ${what}.`:(cOpen||gOpen)?`Tocca un nome per ${what} (facoltativa, una a testa). Si fa anche dal tabellone.`:'';
   return `<div class="teams"><div class="row-between"><span class="lb">Squadre</span><span class="note">${nC?`📣 ${nC}`:''}${nC&&nG?' · ':''}${nG?`🔮 ${nG}`:''}</span></div>${hint?`<p class="note">${hint}</p>`:''}${rows}</div>`;
 }
 function partitaHTML(g,r,o){
@@ -3866,6 +3871,7 @@ drawer.addEventListener('change',e=>{
   else if(t.id==='bo')run('setBombOpt','opts',+t.value);
   else if(t.id==='bn')run('setBombOpt','n',+t.value);
   else if(t.id==='bh')run('setBombOpt','hide',t.checked);
+  else if(t.id==='callLast'||t.id==='guessPos')run('setRuleFlag',t.id,t.checked);
   else if(t.id==='opt-timer'){run('setOptV','timer',+t.value);setTimeout(renderRegia,100)}
   else if(t.id==='opt-timerAct')run('setOptV','timerAct',t.value);
   else if(t.dataset.pcol!=null)run('setPColor',+t.dataset.pcol,t.value);

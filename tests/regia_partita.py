@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     ctx.route(lambda u:not u.startswith('file:'),lambda r:r.abort())
     pg.goto('file://'+F);pg.wait_for_timeout(500)
-    pg.evaluate("store.setup.players=['Luca','Sara','Marco','Giulia'];store.setup.mode='classic';store.setup.jolly=true;store.settings.intro=false;save();run('newGame')");pg.wait_for_timeout(5500)
+    pg.evaluate("store.setup.players=['Luca','Sara','Marco','Giulia'];store.setup.mode='classic';store.setup.jolly=true;store.setup.callLast=true;store.setup.guessPos=true;store.settings.intro=false;save();run('newGame')");pg.wait_for_timeout(5500)
     pg.evaluate("if(homeOn)showHome(false);openRegia()");pg.wait_for_timeout(300)
     ok(pg.locator('[data-gsub="live"][aria-selected="true"]').count()==1,'partita in corso: si apre "In onda"')
     ok(pg.locator('#drawer [data-act="new"]').count()==0,'Nuova partita non è in vista')
