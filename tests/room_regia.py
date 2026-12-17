@@ -15,6 +15,7 @@ with sync_playwright() as p:
     ctx.route(lambda u:not u.startswith('file:'),lambda r:r.abort())
     pg.goto('file://'+F);pg.wait_for_timeout(500)
     pg.evaluate("store.setup.players=['Luca','Sara','Marco','Giulia'];save();if(homeOn)showHome(false);openRegia()");pg.wait_for_timeout(200)
+    pg.click('[data-acc="room"]');pg.wait_for_timeout(200)
     ok(pg.locator('[data-act="roomOpen"]').count()==1,'pulsante per aprire la stanza')
     pg.click('[data-act="roomOpen"]');pg.wait_for_timeout(300)
     code=pg.evaluate("ROOM.code")
@@ -37,6 +38,7 @@ with sync_playwright() as p:
     # regia separata riceve lo stato della stanza
     with pg.expect_popup() as pi: pg.evaluate("closeRegia();openPopout()")
     rg=pi.value;rg.on('pageerror',lambda e:errs.append('R:'+str(e)));rg.wait_for_timeout(900)
+    if rg.locator('.roomcode').count()==0: rg.click('[data-acc="room"]');rg.wait_for_timeout(300)
     ok(rg.locator('.roomcode').count()==1 and code in rg.locator('.roomcode').inner_text(),'regia separata: codice presente')
     rg.click('[data-act="roomClose"]');rg.wait_for_timeout(400)
     ok(not pg.evaluate("ROOM.open"),'chiusa dalla regia separata')

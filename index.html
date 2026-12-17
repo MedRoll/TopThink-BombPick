@@ -868,6 +868,40 @@ code{font:600 15px ui-monospace,Menlo,Consolas,monospace;background:#050b20;padd
 .sec h4 small{font:600 13px/1.2 var(--f-ui);letter-spacing:0;text-transform:none;margin-left:6px}
 .sec h4 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:#04102e;margin-right:9px;font-size:12px;letter-spacing:0;vertical-align:1px}
 .live-card{display:flex;flex-direction:column;gap:3px}
+.subseg{margin-top:-4px}
+.ondot,.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d6d;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #ff4d6d}
+.ldot{background:#61708f;box-shadow:none}.ldot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}.ldot.err{background:#ff6b5a}
+@media (prefers-reduced-motion:no-preference){.ondot{animation:onair 1.6s ease-in-out infinite}@keyframes onair{50%{opacity:.35}}}
+.livebox{display:flex;flex-direction:column;gap:12px}
+.liveh{display:flex;align-items:flex-start;gap:10px}.liveh .live-card{flex:1;min-width:0}
+.liveh .more{font-size:20px;line-height:1;padding:4px 12px}
+.livemenu{border:1px dashed rgba(var(--cyrgb),.35);border-radius:10px;padding:10px 12px;background:rgba(5,11,32,.6)}
+.teams{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(var(--cyrgb),.15);padding-top:10px}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
+.tname{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchips{display:flex;flex-wrap:wrap;gap:5px}
+.tchip{font:700 12px/1 var(--f-ui);padding:6px 9px;border-radius:7px;border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);background:rgba(255,255,255,.05);color:#e8eeff;cursor:pointer}
+.tchip:disabled{cursor:default;opacity:1}
+.tchip:not(:disabled):hover,.tchip:focus-visible{border-color:var(--pc);outline:none}
+.tchip.call{background:#fff;color:#1a0d00;border-color:#fff}
+.tchip.gs{box-shadow:inset 0 0 0 1px #b48cff}.tchip .tg{color:#c9b0ff;font-weight:800}.tchip.call .tg{color:#6b3fd4}
+.tchip.sel{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc)}
+.tmenu{margin:2px 0 6px 104px;padding:10px 12px;border-radius:10px;border:1px solid var(--pc);background:rgba(5,11,32,.75);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tmh{font-size:14px}
+.tpos{display:flex;flex-direction:column;gap:6px;width:100%}
+.tposg{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;width:100%}
+.tposg button{height:30px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;font:700 13px/1 var(--f-ui);cursor:pointer}
+.tposg button:hover,.tposg button:focus-visible{border-color:var(--pc);outline:none}.tposg button.on{background:var(--pc);color:#0b0620;border-color:#fff}
+.accs{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.acc{border:1px solid rgba(var(--cyrgb),.22);border-radius:10px;background:rgba(5,11,32,.55)}
+.acc.open{border-color:rgba(var(--cyrgb),.45)}
+.acch{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;color:#e8eeff;cursor:pointer;text-align:left}
+.acch:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
+.acct{font:800 13px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.accsum{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--muted);width:12px}
+.accb{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.warnc{color:var(--gold)}
 .live-card .eyebrow{font:800 12px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:#ff7a7a}
 .live-card .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #ff4d4d}
 .live-card .big{font:italic 900 26px/1.1 var(--f-display);text-transform:uppercase}
@@ -3284,7 +3318,7 @@ const foldKey=t=>normT(t).slice(0,40)||'sezione';
 function addFolders(root){
   if(!root)return;
   root.querySelectorAll('.sec,.swapbox,.lv-sec').forEach((sec,i)=>{
-    if(sec.querySelector(':scope>.foldbtn'))return;
+    if(sec.querySelector(':scope>.foldbtn')||sec.classList.contains('nofold'))return;
     let h=sec.querySelector(':scope>h4');
     const title=h?(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent):(sec.querySelector('.eyebrow')||{}).textContent||'Sezione';
     if(!h){h=document.createElement('h4');h.className='foldh';h.textContent=title.trim();sec.prepend(h)}
@@ -3398,6 +3432,76 @@ function rulesHTML(){
 }
 const EMOJIS=['😎','🔥','👑','🐉','⚡','💀','🍕','🎮','🦊','🐱','🐼','🦁','🤖','👽','🎯','💎','🌙','⭐','🍀','🧠','🥷','🧙','🦄','🐙'];
 function playerEmoji(n){const m=String(n||'').match(/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u);return m?m[0]:''}
+/* ===== Scheda Partita: "In onda" (solo ciò che serve mentre si gioca) e "Prepara" (sezioni chiuse con riassunto) ===== */
+let gameSub=null,liveMenu=false,teamSel=null;const accOpen=new Set();
+/* toglie il riquadro .sec e il titolo: il contenuto va dentro una sezione chiusa */
+function unsec(h){const m=h.match(/^\s*<div class="sec"><h4>([\s\S]*?)<\/h4>([\s\S]*)<\/div>\s*$/);if(!m)return h;
+  const sm=m[1].match(/<small class="note">([\s\S]*?)<\/small>/);return (sm&&sm[1].trim()?`<p class="note">${sm[1]}</p>`:'')+m[2]}
+function accHTML(k,icon,title,sum,body){
+  const on=accOpen.has(k);
+  return `<div class="acc${on?' open':''}"><button type="button" class="acch" data-acc="${k}" aria-expanded="${on}"><span class="acct">${icon} ${title}</span><span class="accsum">${sum}</span><span class="chev" aria-hidden="true">${on?'▾':'▸'}</span></button>${on?`<div class="accb">${body}</div>`:''}</div>`;
+}
+function roomSumHTML(){const R0=roomInfo();if(!R0.open)return 'chiusa';const n=(R0.online||[]).length,t=roomPlayers().length;
+  return `<span class="ldot${R0.err?' err':n?' on':''}"></span>${R0.err?'problema':`${n} di ${t} collegati`}${R0.locked?' · 🔒':''}`}
+/* il pulsante principale fa quello che fa Spazio sullo schermo */
+function nextLabel(g,r){
+  if(!g||!r||g.phase==='gameEnd')return '';
+  if(g.recap)return 'Chiudi il riepilogo';
+  if(g.intro)return 'Inizia il round';
+  if(r.mode==='bomb'){if(g.phase==='draft')return bOver(r)?'Svela le bombe':'';if(g.phase==='reveal')return 'Fine round';return g.cur+1<NR()?'Prossimo round':'Fine partita'}
+  if(g.phase==='draft')return r.picks.length>=r.schedule.length?'Svela la classifica':'';
+  if(g.phase==='reveal')return r.revealed<r.chars.length?'Svela il prossimo':'Avanti';
+  return g.cur+1<NR()?'Prossimo round':'Fine partita';
+}
+/* Squadre: una riga per giocatore; tocca un nome per 📣 chiamata e 🔮 posizione */
+function teamsHTML(g,r){
+  const L=r.chars.length,cs=r.calls||[],gs=r.guesses||[],done=r.picks.length>=r.schedule.length,cOpen=callOpen(g,r);
+  const gOpen=done&&!g.intro&&['draft','reveal'].includes(g.phase);
+  if(teamSel&&!r.picks.some(q=>q.pi===teamSel.pi&&q.ci===teamSel.ci))teamSel=null;
+  const rows=g.players.map((p,pi)=>{
+    const my=r.picks.filter(q=>q.pi===pi),x=gs[pi];
+    const chips=my.length?my.map(q=>{const isC=cs[pi]===q.ci,isG=x&&x.ci===q.ci,sel=teamSel&&teamSel.pi===pi&&teamSel.ci===q.ci,can=gOpen&&(cOpen||q.ci<L-r.revealed);
+      return `<button type="button" class="tchip${isC?' call':''}${isG?' gs':''}${sel?' sel':''}" style="--pc:${p.color}" ${can?`data-tsel="${pi}:${q.ci}" aria-expanded="${!!sel}"`:'disabled'}>${isC?'📣 ':''}${esc(shortOf(r,q.ci))}${isG?` <span class="tg">🔮${x.pos}</span>`:''}</button>`}).join('')
+      :'<span class="note">nessun nome</span>';
+    let menu='';
+    if(teamSel&&teamSel.pi===pi){const ci=teamSel.ci,isC=cs[pi]===ci,cur=x&&x.ci===ci?x.pos:0,lockG=ci>=L-r.revealed;
+      menu=`<div class="tmenu" style="--pc:${p.color}"><div class="tmh"><b>${esc(r.chars[ci])}</b></div>
+        ${cOpen?`<button type="button" class="btn sm${isC?' pri':''}" data-act="tcall" aria-pressed="${isC}">📣 ${isC?'Togli la chiamata':'Chiama '+callWord(r).toLowerCase()}</button>`:''}
+        ${lockG?'':`<div class="tpos"><span class="lb">🔮 Posizione</span><div class="tposg">${range(L).map(k=>`<button type="button" data-tpos="${k+1}" class="${cur===k+1?'on':''}" aria-pressed="${cur===k+1}">${k+1}</button>`).join('')}</div>${cur?'<button type="button" class="btn sm" data-tpos="0">Togli previsione</button>':''}</div>`}</div>`}
+    return `<div class="trow"><b class="tname" style="color:${p.color}">${esc(p.name)}</b><div class="tchips">${chips}</div></div>${menu}`;
+  }).join('');
+  const nC=cs.filter(c=>c!=null).length,nG=gs.filter(Boolean).length;
+  const hint=!done?'Chiamate 📣 e previsioni 🔮 si aprono a squadre complete.':cOpen?'Tocca un nome per 📣 chiamata o 🔮 posizione (facoltative, una a testa). Si fanno anche dal tabellone.':gOpen?'Le previsioni si cambiano finché quel nome non è svelato.':'';
+  return `<div class="teams"><div class="row-between"><span class="lb">Squadre</span><span class="note">${nC?`📣 ${nC}`:''}${nC&&nG?' · ':''}${nG?`🔮 ${nG}`:''}</span></div>${hint?`<p class="note">${hint}</p>`:''}${rows}</div>`;
+}
+function partitaHTML(g,r,o){
+  const live=!!g&&!o.over,sub=gameSub||(live?'live':'prep'),s=store.setup;
+  const seg=`<div class="seg subseg" role="tablist">${[['live',`${live?'<span class="ondot"></span>':''}In onda`],['prep','Prepara']].map(([k,l])=>`<button role="tab" data-gsub="${k}" aria-selected="${sub===k}">${l}</button>`).join('')}</div>`;
+  const newBtns=`<div class="btns"><button class="btn" data-act="new">${confirmNew>Date.now()?'Confermi? Si riparte dal round 1':'Nuova partita'}</button>
+      <button class="btn pri" data-act="ngp" ${ngpBusy?'disabled':''}>${ngpBusy?'Preparo…':confirmNgp>Date.now()?'Confermi? Liste nuove':'Nuova partita +'}</button></div>
+    <p class="note"><b>Nuova partita</b>: dal round 1 con i punteggi a zero, stessi giocatori e liste. <b>Nuova partita +</b>: giocatori in ordine casuale e liste mai giocate. Puoi annullarle.</p>`;
+  const room=accHTML('room','📱','Telefoni',roomSumHTML(),unsec(roomHTML()));
+  if(sub==='prep'){
+    const np=s.players.length,host=String(s.host||'').trim().replace(/^Presentatore$/,'');
+    return seg+`<div class="accs">
+      ${accHTML('mode',o.isB?'💣':'🏆','Modalità',o.isB?'BombPick':'Classico',unsec(o.modeSec))}
+      ${accHTML('players','👥','Giocatori',`${np}${host?' · presenta '+esc(host):''}${playersPending()?' · <b class="warnc">da applicare</b>':''}`,unsec(o.playersSec))}
+      ${accHTML('rounds','🗂','Round e liste',`${o.curR} round · ${esc(rulesSummary().replace(/^Regole: /,''))}`,unsec(o.roundSec))}
+      ${room}
+      ${accHTML('newgame','✨','Nuova partita','',newBtns)}</div>`;
+  }
+  if(!live)return seg+`<div class="sec"><p class="note">${g?'La partita è finita.':'Nessuna partita in corso.'} Prepara giocatori e round, poi avvia una nuova partita.</p><div class="btns"><button class="btn pri" data-gsub="prep">Prepara la partita</button></div></div>`;
+  const nl=nextLabel(g,r);
+  return seg+`<div class="sec livebox nofold">
+      <div class="liveh"><div class="live-card"><span class="eyebrow">In onda</span><span class="big">${esc(r.title)}</span><span class="note">${esc(phaseLabel(g))}</span></div>
+        <button type="button" class="btn sm more" data-act="livemenu" aria-expanded="${liveMenu}" aria-label="Altre azioni">⋯</button></div>
+      ${liveMenu?`<div class="livemenu">${newBtns}</div>`:''}
+      <div class="row-between"><div class="btns"><button class="btn" data-act="undo" ${histLen()?'':'disabled'}>↶ Annulla</button>${g.jolly&&g.phase==='draft'&&r.mode!=='bomb'?'<button class="btn sm" data-act="reroll" title="Estrai un altro jolly">★ Jolly</button>':''}</div>
+        ${nl?`<button class="btn pri" data-act="next">${nl} ▶</button>`:''}</div>
+      ${r.mode==='bomb'?bombToolsHTML(g,r,curPicker(g,r),'dr')+bombListHTML(g,r):teamsHTML(g,r)}
+      ${swapOpen(g,r)?swapHTML(g,r):''}</div>
+    <div class="accs">${room}</div>`;
+}
 function renderRegia(){
   if(brGen&&!IS_REGIA)return;
   try{applyTheme()}catch(e){}
@@ -3419,20 +3523,9 @@ function renderRegia(){
     }).join(''):'';
     const minR=g&&!over?g.cur+1:1,curR=g&&!over?NR():s.numRounds;
     const cm=g?g.mode||'classic':s.mode,isB=cm==='bomb',bo=g&&!over?g:s;
-    const roomSec=roomHTML();
-    const modeSec=roomSec+`<div class="sec"><h4>Modalità</h4><div class="seg" role="tablist">${[['classic','TopThink classico'],['bomb','💣 BombPick']].map(([k,l])=>`<button role="tab" data-act="mode" data-v="${k}" aria-selected="${cm===k}">${confirmMode.k===k&&confirmMode.until>Date.now()?'Confermi? Nuova partita':l}</button>`).join('')}</div>
+    const modeSec=`<div class="sec"><h4>Modalità</h4><div class="seg" role="tablist">${[['classic','TopThink classico'],['bomb','💣 BombPick']].map(([k,l])=>`<button role="tab" data-act="mode" data-v="${k}" aria-selected="${cm===k}">${confirmMode.k===k&&confirmMode.until>Date.now()?'Confermi? Nuova partita':l}</button>`).join('')}</div>
       <p class="note">${isB?`<b>BombPick</b>: sul tabellone ci sono i nomi della lista e alcune bombe che non rispettano il titolo. A turno ognuno ne sceglie uno, in senso orario: se è giusto vale <b>+3</b>, <b>+2</b> o <b>+1</b> secondo la sua fascia in classifica (terzo più alto, centrale, più basso), una bomba <b>${BOMB_MALUS}</b> (con lo scudo 🛡, una volta a partita, invece fa <b>+${SHIELD_BONUS}</b>). Il round finisce quando sono state trovate tutte le giuste oppure quando sono esplose tutte le bombe; vince chi ha più punti (a parità: meno bombe, poi più pick da +3).`:'<b>Classico</b>: draft dei personaggi e classifica svelata dal fondo.'} Cambiare modalità avvia una nuova partita (puoi annullarla).</p></div>`;
-    body=modeSec+`<div class="sec">
-        <div class="live-card"><span class="eyebrow">In onda</span><span class="big">${g?esc(r.title):'Nessuna partita'}</span><span class="note">${esc(phaseLabel(g))}</span></div>
-        <div class="row-between"><button class="btn" data-act="undo" ${histLen()?'':'disabled'}>↶ Annulla ultima azione</button>
-          <div class="btns"><button class="btn" data-act="new">${confirmNew>Date.now()?'Confermi? Si riparte dal round 1':'Nuova partita'}</button>
-          <button class="btn pri" data-act="ngp" ${ngpBusy?'disabled':''}>${ngpBusy?'Preparo…':confirmNgp>Date.now()?'Confermi? Liste nuove':'Nuova partita +'}</button></div></div>
-        <p class="note"><b>Nuova partita</b>: si riparte dal round 1 con i punteggi a zero, stessi giocatori e liste. <b>Nuova partita +</b>: stessi round, giocatori in ordine casuale e liste mai giocate (se mancano, ne genera a caso dalle classifiche online). Puoi annullarle.</p>
-        ${g&&g.jolly&&g.phase==='draft'?`<div class="btns"><button class="btn sm" data-act="reroll">★ Estrai un altro jolly</button></div>`:''}
-        ${g&&r&&r.mode!=='bomb'?callsHTML(g,r)+guessesHTML(g,r):''}
-        ${g&&r&&r.mode==='bomb'?bombToolsHTML(g,r,curPicker(g,r),'dr')+bombListHTML(g,r):''}
-        ${g&&swapOpen(g,r)?swapHTML(g,r):''}</div>
-      <div class="sec"><h4>Giocatori <small class="note">${s.players.length} di ${MAX_P} · scelgono in quest'ordine; a ogni round si parte dal successivo</small></h4>
+    const playersSec=`<div class="sec"><h4>Giocatori <small class="note">${s.players.length} di ${MAX_P} · scelgono in quest'ordine; a ogni round si parte dal successivo</small></h4>
         ${s.players.map((n,i)=>`<div class="prow"><input type="color" class="swc" data-pcol="${i}" value="${playerColor(String(n).trim(),i)}" aria-label="Colore di ${esc(n)}" title="Colore del giocatore"><button class="btn sm" data-act="emo" data-i="${i}" title="Emoji davanti al nome" aria-label="Emoji per ${esc(n)}">${playerEmoji(n)||'😀'}</button><input type="text" id="pl-${i}" data-pl="${i}" value="${esc(n)}" maxlength="24" aria-label="Giocatore ${i+1}">
           <button class="btn sm" data-act="up" data-i="${i}" ${i?'':'disabled'} aria-label="Sposta su">↑</button>
           <button class="btn sm" data-act="rm" data-i="${i}" ${s.players.length>MIN_P?'':'disabled'} aria-label="Rimuovi">✕</button></div>${emoPick===i?`<div class="emopick" role="group" aria-label="Scegli un'emoji">${EMOJIS.map(x=>`<button type="button" data-emo="${x}" data-i="${i}">${x}</button>`).join('')}<button type="button" data-emo="" data-i="${i}" title="Togli l'emoji">✕</button></div>`:''}`).join('')}
@@ -3440,13 +3533,14 @@ function renderRegia(){
         <div class="fld"><label for="host">Presentatore (non gioca)</label><input type="text" id="host" value="${esc(s.host)}" maxlength="24"></div>
         ${pend?`<div class="pending"><p><b>Hai aggiunto, tolto o spostato giocatori.</b> Valgono da una nuova partita; finché non la avvii i nomi non cambiano sullo schermo.</p>
           <p class="note">Premi <b>Nuova partita</b> qui sopra per applicarli.</p></div>`
-          :`<p class="note">I nomi si aggiornano subito sullo schermo.</p>`}</div>
-      <div class="sec"><h4>Round</h4>
+          :`<p class="note">I nomi si aggiornano subito sullo schermo.</p>`}</div>`;
+    const roundSec=`<div class="sec"><h4>Round</h4>
         <div class="row2"><div class="fld"><label for="nr">Numero di round</label><select id="nr">${range(MAX_ROUNDS).map(i=>`<option value="${i+1}" ${i+1===curR?'selected':''} ${i+1<minR?'disabled':''}>${i+1} ${i?'round':'round (partita secca)'}</option>`).join('')}</select></div>
           </div>
         <div class="row-between"><span class="note">${rulesSummary()}</span><button class="btn sm" data-act="gorules">⚙ Regole</button></div>
         ${g?`<div class="row-between"><span class="lb">Liste dei round</span><button class="btn sm" data-act="rand" ${range(NR()).some(roundEditable)?'':'disabled'} title="Sceglie a caso le liste dei round non ancora iniziati">🎲 Liste casuali</button></div>`+rounds:''}
         <p class="note">${over?'La partita è finita: le modifiche valgono per la prossima.':(isB?'Puoi cambiare lista e ordine dei round non ancora iniziati. Le liste generate online in modalità BombPick sono lunghe quanto serve per riempire il tabellone. Nuove liste: 📚 Sfoglia liste o scheda Liste.':'Puoi cambiare lista, ordine e il verso (⇅ al contrario) dei round non ancora iniziati. Nuove liste: 📚 Sfoglia liste o scheda Liste.')}</p></div>`;
+    body=partitaHTML(g,r,{modeSec,playersSec,roundSec,over,isB,curR});
   }else if(tab==='temi'){
     body=classesHTML();
   }else{
@@ -3500,6 +3594,10 @@ function renderRegia(){
 drawer.addEventListener('click',e=>{
   const fb=e.target.closest('[data-fold]');if(fb){toggleFold(fb.dataset.fold);return}
   const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;renderRegia();return}
+  const gsb=e.target.closest('[data-gsub]');if(gsb){gameSub=gsb.dataset.gsub;liveMenu=false;renderRegia();return}
+  const acb=e.target.closest('[data-acc]');if(acb){const k=acb.dataset.acc;accOpen.has(k)?accOpen.delete(k):accOpen.add(k);renderRegia();return}
+  const tsb=e.target.closest('[data-tsel]');if(tsb){const [pi,ci]=tsb.dataset.tsel.split(':').map(Number);teamSel=teamSel&&teamSel.pi===pi&&teamSel.ci===ci?null:{pi,ci};renderRegia();return}
+  const tpb=e.target.closest('[data-tpos]');if(tpb&&teamSel){const pos=+tpb.dataset.tpos;run('setGuess',teamSel.pi,pos?teamSel.ci:null,pos);teamSel=null;renderRegia();return}
   const os=e.target.closest('[data-osub]');if(os){optSub=os.dataset.osub;renderRegia();return}
   const tth=e.target.closest('[data-ttheme]');if(tth){run('setOptV','theme',tth.dataset.ttheme);if(IS_REGIA){store.settings.theme=tth.dataset.ttheme;applyTheme()}renderRegia();return}
   const sp=e.target.closest('.spoil');if(sp&&store.settings.noSpoil&&!sp.classList.contains('peek')){sp.classList.add('peek');if(sp.id)peekIds.add(sp.id+':'+editId);if(sp.tagName==='TEXTAREA'||sp.tagName==='INPUT')return;e.preventDefault();return}
@@ -3521,6 +3619,9 @@ drawer.addEventListener('click',e=>{
   if(a==='close')closeRegia();
   else if(a==='popout'){openPopout();closeRegia()}
   else if(a==='undo')run('undo');
+  else if(a==='next')run('advance');
+  else if(a==='livemenu'){liveMenu=!liveMenu;renderRegia()}
+  else if(a==='tcall'){if(teamSel)run('setCall',teamSel.pi,teamSel.ci);teamSel=null;renderRegia()}
   else if(a==='reset'){
     if(confirmReset<Date.now()){confirmReset=Date.now()+5000;renderRegia();setTimeout(()=>{if(!drawerEditing())renderRegia()},5100);return}
     confirmReset=0;run('resetGame');if(!IS_REGIA)closeRegia();
